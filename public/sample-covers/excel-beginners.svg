@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f3566"/>
+      <stop offset="100%" stop-color="#0d1730"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg2)"/>
+  <g transform="translate(110,55)" opacity="0.95">
+    <rect x="0" y="0" width="180" height="140" rx="6" fill="#ffffff" opacity="0.08"/>
+    <rect x="0" y="0" width="180" height="140" rx="6" fill="none" stroke="#dfa932" stroke-width="3"/>
+    <line x1="0" y1="35" x2="180" y2="35" stroke="#dfa932" stroke-width="2"/>
+    <line x1="0" y1="70" x2="180" y2="70" stroke="#dfa932" stroke-width="2"/>
+    <line x1="0" y1="105" x2="180" y2="105" stroke="#dfa932" stroke-width="2"/>
+    <line x1="45" y1="0" x2="45" y2="140" stroke="#dfa932" stroke-width="2"/>
+    <line x1="90" y1="0" x2="90" y2="140" stroke="#dfa932" stroke-width="2"/>
+    <line x1="135" y1="0" x2="135" y2="140" stroke="#dfa932" stroke-width="2"/>
+    <rect x="0" y="0" width="45" height="35" fill="#eac25c" opacity="0.5"/>
+  </g>
+  <text x="200" y="245" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#ffffff" text-anchor="middle">Excel for Beginners</text>
+  <text x="200" y="270" font-family="Arial, sans-serif" font-size="13" fill="#b7c9e6" text-anchor="middle">SAMPLE COVER</text>
+</svg>

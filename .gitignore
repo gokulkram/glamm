@@ -1,0 +1,19 @@
+node_modules
+.next
+.env
+.env.local
+.env.production
+/private-storage
+/pgdata
+pgdata_log.txt
+*.log
+.DS_Store
+coverage
+*.tsbuildinfo
+/backups
+*.dump
+.vercel
+.env.bak*
+# user uploads (stored in Vercel Blob in production)
+/public/member-photos
+/public/chat-attachments
