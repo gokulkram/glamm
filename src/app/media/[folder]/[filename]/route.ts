@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { blobGetStream, isBlobEnabled } from "@/lib/blob";
 import { PUBLIC_FOLDERS, type PublicFolder } from "@/lib/public-storage";
 
-// Server-generated names only: <uuid>.<ext>
-const FILENAME_PATTERN = /^[0-9a-f-]{36}\.[a-z0-9]{1,10}$/;
+// Server-generated names only: <uuid>.<ext>, or generated avatars such as
+// demo000026.svg. No slashes or dots in the name, so no path traversal.
+const FILENAME_PATTERN = /^[a-z0-9-]{1,64}\.[a-z0-9]{1,10}$/;
 
 /**
  * Serves public images (member photos, covers, chat attachments, ...) from
