@@ -17,3 +17,4 @@ coverage
 # user uploads (stored in Vercel Blob in production)
 /public/member-photos
 /public/chat-attachments
+/.env.vercel
