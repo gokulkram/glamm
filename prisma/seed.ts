@@ -165,8 +165,14 @@ async function main() {
   // --- Quick demo login accounts -------------------------------------
   // Trivial passwords, by explicit request, purely for local demo/testing
   // convenience. These are SEPARATE from the real admin account above and
-  // must never exist in a real deployment — see README "Known limitations"
-  // for how to remove them before going live.
+  // must never exist in a real deployment — so they are only created when
+  // the database is on this machine (localhost / 127.0.0.1).
+  const dbHost = new URL(process.env.DATABASE_URL ?? "postgresql://x@unknown/x").hostname;
+  if (!["localhost", "127.0.0.1", "::1"].includes(dbHost)) {
+    console.log(`Skipping demo accounts: database host "${dbHost}" is not local.`);
+    return;
+  }
+
   console.warn(
     "\n⚠ Seeding demo accounts with weak passwords (admin/123, member/123) for local demo use only.\n" +
       "  Remove them before any real/public deployment — see README.\n",
