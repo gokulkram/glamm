@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Director-level members">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c1d95"/>
+      <stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <!-- light rays -->
+  <g fill="#fbbf24" opacity=".12">
+    <polygon points="200,90 120,0 160,0"/><polygon points="200,90 240,0 280,0"/><polygon points="200,90 20,40 30,80"/><polygon points="200,90 380,40 370,80"/>
+  </g>
+  <!-- crown -->
+  <g transform="translate(140 40)">
+    <path d="M0 70 L14 10 L40 44 L60 0 L80 44 L106 10 L120 70 Z" fill="url(#gold)" stroke="#92400e" stroke-width="2"/>
+    <rect x="0" y="70" width="120" height="16" rx="4" fill="#b45309"/>
+    <circle cx="14" cy="10" r="6" fill="#fde68a"/><circle cx="60" cy="0" r="7" fill="#fde68a"/><circle cx="106" cy="10" r="6" fill="#fde68a"/>
+    <circle cx="30" cy="78" r="4" fill="#ef4444"/><circle cx="60" cy="78" r="5" fill="#22d3ee"/><circle cx="90" cy="78" r="4" fill="#22c55e"/>
+  </g>
+  <!-- podium people -->
+  <g>
+    <rect x="70" y="180" width="80" height="60" fill="#a78bfa"/><rect x="160" y="160" width="80" height="80" fill="#fbbf24"/><rect x="250" y="190" width="80" height="50" fill="#f472b6"/>
+    <text x="110" y="214" font-family="Arial" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">2</text>
+    <text x="200" y="204" font-family="Arial" font-size="26" font-weight="800" fill="#78350f" text-anchor="middle">1</text>
+    <text x="290" y="222" font-family="Arial" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">3</text>
+  </g>
+  <g>
+    <circle cx="110" cy="152" r="12" fill="#fcd34d"/><rect x="96" y="164" width="28" height="16" rx="8" fill="#38bdf8"/>
+    <circle cx="200" cy="132" r="13" fill="#fcd34d"/><rect x="185" y="145" width="30" height="16" rx="8" fill="#22c55e"/>
+    <circle cx="290" cy="162" r="12" fill="#fcd34d"/><rect x="276" y="174" width="28" height="16" rx="8" fill="#f97316"/>
+  </g>
+  <!-- stars -->
+  <g fill="#fde68a">
+    <path d="M60 60 l4 9 l9 1 l-7 6 l2 9 l-8 -5 l-8 5 l2 -9 l-7 -6 l9 -1z"/>
+    <path d="M340 70 l3 7 l7 1 l-5 5 l1 7 l-6 -4 l-6 4 l1 -7 l-5 -5 l7 -1z"/>
+    <circle cx="90" cy="110" r="2.5"/><circle cx="320" cy="120" r="2.5"/><circle cx="360" cy="30" r="2"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgScooter" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f3566"/>
+      <stop offset="100%" stop-color="#0d1730"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgScooter)"/>
+  <g transform="translate(90,95)">
+    <circle cx="20" cy="100" r="24" fill="none" stroke="#dfa932" stroke-width="6"/>
+    <circle cx="175" cy="100" r="24" fill="none" stroke="#dfa932" stroke-width="6"/>
+    <path d="M20 100 L20 65 L90 65 L100 35 L160 35" fill="none" stroke="#eac25c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M160 35 L175 100" stroke="#dfa932" stroke-width="6" stroke-linecap="round"/>
+    <rect x="148" y="26" width="26" height="12" rx="4" fill="#eac25c"/>
+    <rect x="10" y="58" width="22" height="10" rx="3" fill="#0d1730" stroke="#eac25c" stroke-width="3"/>
+  </g>
+  <text x="200" y="245" font-family="Arial, sans-serif" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">Scooter</text>
+  <text x="200" y="270" font-family="Arial, sans-serif" font-size="13" fill="#b7c9e6" text-anchor="middle">SAMPLE IMAGE — ILLUSTRATIVE ONLY</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f3566"/>
+      <stop offset="100%" stop-color="#0d1730"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg3)"/>
+  <g transform="translate(150,45)">
+    <path d="M0 0 H80 L100 20 V150 H0 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M80 0 L100 20 H80 Z" fill="#b7c9e6"/>
+    <rect x="15" y="35" width="70" height="8" rx="2" fill="#dfa932"/>
+    <rect x="15" y="55" width="55" height="6" rx="2" fill="#8ea8d4"/>
+    <rect x="15" y="70" width="55" height="6" rx="2" fill="#8ea8d4"/>
+    <rect x="15" y="85" width="40" height="6" rx="2" fill="#8ea8d4"/>
+    <rect x="15" y="105" width="55" height="6" rx="2" fill="#8ea8d4"/>
+    <rect x="15" y="120" width="35" height="6" rx="2" fill="#8ea8d4"/>
+  </g>
+  <text x="200" y="245" font-family="Arial, sans-serif" font-size="24" font-weight="600" fill="#ffffff" text-anchor="middle">Resume Templates Pack</text>
+  <text x="200" y="270" font-family="Arial, sans-serif" font-size="13" fill="#b7c9e6" text-anchor="middle">SAMPLE COVER</text>
+</svg>

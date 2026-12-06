@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Cricket tournament">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="bat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#sky)"/>
+  <circle cx="335" cy="48" r="26" fill="#fde047"/>
+  <circle cx="335" cy="48" r="36" fill="#fde047" opacity=".25"/>
+  <!-- stands -->
+  <path d="M0 118 Q200 70 400 118 V140 H0Z" fill="#6366f1"/>
+  <path d="M0 128 Q200 86 400 128 V146 H0Z" fill="#a855f7"/>
+  <g fill="#fff" opacity=".7">
+    <circle cx="40" cy="118" r="3"/><circle cx="70" cy="110" r="3"/><circle cx="100" cy="104" r="3"/><circle cx="130" cy="99" r="3"/>
+    <circle cx="160" cy="96" r="3"/><circle cx="240" cy="96" r="3"/><circle cx="270" cy="99" r="3"/><circle cx="300" cy="104" r="3"/>
+    <circle cx="330" cy="110" r="3"/><circle cx="360" cy="118" r="3"/>
+  </g>
+  <!-- floodlights -->
+  <rect x="22" y="40" width="4" height="80" fill="#334155"/><rect x="12" y="32" width="24" height="12" rx="2" fill="#f8fafc"/>
+  <rect x="374" y="40" width="4" height="80" fill="#334155"/><rect x="364" y="32" width="24" height="12" rx="2" fill="#f8fafc"/>
+  <!-- field -->
+  <path d="M0 140 Q200 120 400 140 V240 H0Z" fill="url(#field)"/>
+  <path d="M0 175 Q200 160 400 175" stroke="#4ade80" stroke-width="10" fill="none" opacity=".4"/>
+  <path d="M0 210 Q200 196 400 210" stroke="#4ade80" stroke-width="10" fill="none" opacity=".4"/>
+  <!-- pitch -->
+  <path d="M176 140 L224 140 L250 240 L150 240Z" fill="#d9b779"/>
+  <!-- stumps -->
+  <g fill="#fff7ed" stroke="#9a3412" stroke-width="1">
+    <rect x="190" y="118" width="4" height="30" rx="1"/><rect x="198" y="118" width="4" height="30" rx="1"/><rect x="206" y="118" width="4" height="30" rx="1"/>
+  </g>
+  <rect x="189" y="116" width="22" height="3" rx="1.5" fill="#ef4444"/>
+  <!-- bat -->
+  <g transform="rotate(-35 120 180)">
+    <rect x="112" y="120" width="16" height="70" rx="6" fill="url(#bat)" stroke="#92400e" stroke-width="2"/>
+    <rect x="116" y="92" width="8" height="32" rx="3" fill="#1e293b"/>
+  </g>
+  <!-- ball -->
+  <circle cx="285" cy="170" r="13" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+  <path d="M276 162 Q285 170 276 179 M294 162 Q285 170 294 179" stroke="#fff" stroke-width="1.6" fill="none"/>
+  <path d="M300 160 l18 -8 M302 168 l20 -2 M300 176 l17 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+  <!-- trophy -->
+  <g transform="translate(316 186)">
+    <path d="M-16 -22 H16 V-6 A16 16 0 0 1 -16 -6Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+    <path d="M-16 -18 h-8 a6 6 0 0 0 8 10 M16 -18 h8 a6 6 0 0 1 -8 10" fill="none" stroke="#a16207" stroke-width="2.5"/>
+    <rect x="-4" y="8" width="8" height="10" fill="#ca8a04"/>
+    <rect x="-12" y="18" width="24" height="7" rx="2" fill="#a16207"/>
+  </g>
+</svg>

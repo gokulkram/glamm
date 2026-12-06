@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Blood donor">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fda4af"/>
+      <stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f43f5e"/>
+      <stop offset="1" stop-color="#9f1239"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <circle cx="200" cy="120" r="100" fill="#fff" opacity=".18"/>
+  <circle cx="200" cy="120" r="76" fill="#fff" opacity=".2"/>
+  <!-- ECG line -->
+  <path d="M0 150 H120 l10 -24 l12 48 l14 -70 l14 60 l10 -14 H400" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+  <!-- hands -->
+  <path d="M96 210 C120 176 150 172 176 184 L196 196 C204 200 200 212 190 210 L160 204" fill="#fcd9b6" stroke="#b45309" stroke-width="2"/>
+  <path d="M304 210 C280 176 250 172 224 184 L204 196 C196 200 200 212 210 210 L240 204" fill="#f5c08f" stroke="#b45309" stroke-width="2"/>
+  <rect x="70" y="204" width="40" height="36" fill="#6366f1"/>
+  <rect x="290" y="204" width="40" height="36" fill="#0ea5e9"/>
+  <!-- drop -->
+  <path d="M200 30 C200 30 150 92 150 128 A50 50 0 0 0 250 128 C250 92 200 30 200 30Z" fill="url(#drop)" stroke="#fff" stroke-width="5"/>
+  <path d="M176 112 a22 22 0 0 1 10 -26" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/>
+  <!-- heart + plus -->
+  <path d="M200 156 c-14 -10 -26 -18 -26 -30 c0 -8 6 -14 14 -14 c5 0 9 3 12 7 c3 -4 7 -7 12 -7 c8 0 14 6 14 14 c0 12 -12 20 -26 30z" fill="#fff"/>
+  <rect x="196" y="120" width="8" height="24" rx="2" fill="#e11d48"/>
+  <rect x="188" y="128" width="24" height="8" rx="2" fill="#e11d48"/>
+  <!-- small drops -->
+  <path d="M64 60 c0 0 -12 14 -12 22 a12 12 0 0 0 24 0 c0 -8 -12 -22 -12 -22z" fill="#e11d48" opacity=".8"/>
+  <path d="M340 54 c0 0 -10 12 -10 18 a10 10 0 0 0 20 0 c0 -6 -10 -18 -10 -18z" fill="#e11d48" opacity=".8"/>
+</svg>

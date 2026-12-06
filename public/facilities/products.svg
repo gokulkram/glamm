@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Digital products">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <circle cx="340" cy="40" r="70" fill="#fff" opacity=".08"/>
+  <circle cx="40" cy="220" r="70" fill="#fff" opacity=".08"/>
+  <!-- book stack -->
+  <g>
+    <rect x="40" y="176" width="120" height="22" rx="3" fill="#f97316"/><rect x="40" y="176" width="10" height="22" fill="#c2410c"/>
+    <rect x="48" y="154" width="112" height="22" rx="3" fill="#22c55e"/><rect x="48" y="154" width="10" height="22" fill="#15803d"/>
+    <rect x="36" y="132" width="116" height="22" rx="3" fill="#0ea5e9"/><rect x="36" y="132" width="10" height="22" fill="#0369a1"/>
+    <rect x="60" y="138" width="60" height="4" rx="2" fill="#e0f2fe"/><rect x="72" y="160" width="60" height="4" rx="2" fill="#dcfce7"/><rect x="64" y="182" width="60" height="4" rx="2" fill="#ffedd5"/>
+  </g>
+  <!-- tablet -->
+  <rect x="150" y="36" width="130" height="180" rx="14" fill="#1e1b4b"/>
+  <rect x="158" y="46" width="114" height="160" rx="8" fill="url(#tab)"/>
+  <rect x="168" y="56" width="94" height="56" rx="6" fill="#fde68a"/>
+  <path d="M176 104 l20 -24 l14 16 l10 -10 l22 18z" fill="#f59e0b"/>
+  <circle cx="246" cy="70" r="7" fill="#fff"/>
+  <rect x="168" y="122" width="80" height="6" rx="3" fill="#6366f1"/>
+  <rect x="168" y="134" width="94" height="4" rx="2" fill="#c7d2fe"/><rect x="168" y="143" width="94" height="4" rx="2" fill="#c7d2fe"/><rect x="168" y="152" width="70" height="4" rx="2" fill="#c7d2fe"/>
+  <rect x="168" y="172" width="58" height="20" rx="10" fill="#22c55e"/>
+  <path d="M190 178 v8 m-4 -4 l4 4 l4 -4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="202" y="180" width="18" height="4" rx="2" fill="#fff"/>
+  <!-- template cards -->
+  <g transform="rotate(8 330 140)">
+    <rect x="290" y="80" width="80" height="104" rx="8" fill="#fff"/>
+    <rect x="300" y="92" width="40" height="6" rx="3" fill="#ec4899"/>
+    <rect x="300" y="104" width="60" height="4" rx="2" fill="#e2e8f0"/><rect x="300" y="113" width="60" height="4" rx="2" fill="#e2e8f0"/>
+    <rect x="300" y="126" width="26" height="26" rx="4" fill="#fbcfe8"/><rect x="332" y="126" width="28" height="26" rx="4" fill="#ddd6fe"/>
+    <rect x="300" y="160" width="60" height="4" rx="2" fill="#e2e8f0"/>
+  </g>
+  <!-- download badge -->
+  <circle cx="300" cy="200" r="18" fill="#facc15" stroke="#fff" stroke-width="3"/>
+  <path d="M300 190 v14 m-6 -6 l6 6 l6 -6" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
