@@ -1,13 +1,15 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   Home,
   ShoppingBag,
+  GitBranch,
+  Layers,
+  ListTree,
   Phone,
   HelpCircle,
   UserCircle,
@@ -16,6 +18,7 @@ import {
   LogOut,
   LifeBuoy,
   ShieldCheck,
+  FileText,
   Download,
   Gift,
   Users,
@@ -23,10 +26,6 @@ import {
   Wallet,
   Trophy,
   Megaphone,
-  Droplet,
-  UserPlus,
-  RefreshCw,
-  Share2,
 } from "lucide-react";
 import { MemberSidebar } from "@/components/dashboard/member-sidebar";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
@@ -41,24 +40,24 @@ function isNavGroup(item: NavEntry): item is NavGroup {
   return "children" in item;
 }
 
+const LEVEL_VIEW_CHILDREN: NavLink[] = [
+  { href: "/dashboard/level-chart", label: "Level Chart", icon: ListTree },
+  { href: "/dashboard/tree", label: "Tree View", icon: GitBranch },
+  { href: "/dashboard/tree-levels", label: "Tree Levels", icon: Layers },
+  { href: "/dashboard/my-team", label: "My Team", icon: Users },
+];
+
 const MEMBER_NAV_ITEMS: NavEntry[] = [
   { href: "/dashboard", label: "Home", icon: Home },
   { href: "/dashboard/products", label: "Products", icon: ShoppingBag },
-  {
-    label: "Registration",
-    icon: UserPlus,
-    children: [
-      { href: "/dashboard/register/referral", label: "Referral Registration", icon: Share2 },
-      { href: "/dashboard/register/re-registration", label: "Re-Registration", icon: RefreshCw },
-    ],
-  },
+  { label: "Level View", icon: ListTree, children: LEVEL_VIEW_CHILDREN },
   { href: "/dashboard/gift", label: "Gift", icon: Gift },
   { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
   { href: "/dashboard/friends", label: "Friends", icon: Users },
   { href: "/dashboard/cricket", label: "Cricket", icon: Trophy },
-  { href: "/dashboard/blood-bank", label: "Blood Bank", icon: Droplet },
   { href: "/dashboard/payments", label: "Payments", icon: Wallet },
-  { href: "/dashboard/my-downloads", label: "Downloads", icon: Download },
+  { href: "/terms", label: "Terms", icon: FileText },
+  { href: "/download", label: "Plan Downloads", icon: Download },
   { href: "/dashboard/contact", label: "Contact", icon: Phone },
   { href: "/dashboard/help", label: "Help", icon: HelpCircle },
 ];
@@ -73,116 +72,48 @@ const CUSTOMER_NAV_ITEMS: NavEntry[] = [
   { href: "/dashboard/profile", label: "My Profile", icon: UserCircle },
 ];
 
-/** One top-menu item: a bit narrower on laptop widths so all items fit, roomier on wide screens. */
-const NAV_ITEM_CLASS =
-  "group/nav flex min-w-[4.75rem] shrink-0 flex-col items-center gap-1 rounded-xl px-1 pb-0.5 pt-1.5 text-center 2xl:min-w-[5.25rem]";
-
-const MOBILE_CHIP ="flex h-8 w-8 items-center justify-center rounded-xl ring-1";
-const MOBILE_CHIP_IDLE = "bg-white/15 text-white ring-white/25";
-const MOBILE_CHIP_ACTIVE = "bg-gradient-to-br from-gold-400 to-amber-500 text-navy-950 ring-gold-300/60";
-
-/**
- * The icon tile + label used by every top-menu item (link or dropdown), on the
- * dark menu bar: every icon the same soft white on a translucent tile, and the
- * current page in the brand gold.
- */
-function NavTile({ icon: Icon, label, active }: { icon: typeof Home; label: string; active: boolean }) {
-  return (
-    <>
-      <span
-        className={`flex h-11 w-11 items-center justify-center rounded-2xl ring-1 transition-all duration-200 ${
-          active
-            ? "bg-gradient-to-br from-gold-400 to-amber-500 text-navy-950 shadow-lg shadow-amber-500/30 ring-gold-300/60"
-            : "bg-white/15 text-white ring-white/25 group-hover/nav:-translate-y-0.5 group-hover/nav:bg-white/25"
-        }`}
-      >
-        <Icon size={21} strokeWidth={active ? 2.25 : 1.9} />
-      </span>
-      <span
-        className={`w-full whitespace-nowrap text-[9.5px] uppercase leading-tight tracking-tight ${
-          active ? "font-semibold text-amber-200" : "font-medium text-white/85 group-hover/nav:text-white"
-        }`}
-      >
-        {label}
-      </span>
-      <span className={`h-1 w-1 rounded-full bg-gold-400 transition-opacity ${active ? "opacity-100" : "opacity-0"}`} />
-    </>
-  );
-}
-
 function DesktopNavGroup({ group, active }: { group: NavGroup; active: boolean }) {
   const [open, setOpen] = useState(false);
-  // The nav bar scrolls sideways (overflow-x-auto), which would clip a normal
-  // absolutely-positioned dropdown — so it's placed with fixed coordinates instead.
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const Icon = group.icon;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      const target = event.target as Node;
-      if (ref.current?.contains(target) || menuRef.current?.contains(target)) return;
-      setOpen(false);
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    function place() {
-      const rect = buttonRef.current?.getBoundingClientRect();
-      if (rect) setPos({ top: rect.bottom + 8, left: Math.min(rect.left, window.innerWidth - 248) });
-    }
-    function close() {
-      setOpen(false);
-    }
-    place();
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", close, true);
-    return () => {
-      window.removeEventListener("resize", close);
-      window.removeEventListener("scroll", close, true);
-    };
-  }, [open]);
-
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative">
       <button
-        ref={buttonRef}
         type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        title={group.label}
-        className={NAV_ITEM_CLASS}
+        className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+          active
+            ? "bg-gradient-to-r from-navy-900 to-indigo-800 text-white shadow-sm"
+            : "text-navy-600 hover:bg-navy-50 hover:text-navy-900"
+        }`}
       >
-        <NavTile icon={Icon} label={group.label} active={active || open} />
+        <Icon size={16} />
+        {group.label}
+        <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && pos && createPortal(
-        <div
-          ref={menuRef}
-          role="menu"
-          style={{ top: pos.top, left: pos.left }}
-          className="fixed z-50 w-60 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-purple-700 to-violet-800 p-1.5 shadow-xl shadow-purple-950/40 animate-scale-in"
-        >
+      {open && (
+        <div className="absolute left-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-navy-100 bg-white py-1.5 shadow-premium animate-scale-in">
           {group.children.map((child) => (
             <Link
               key={child.href}
               href={child.href}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium text-white/90 hover:bg-white/15 hover:text-white"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-navy-700 hover:bg-navy-50 hover:text-navy-900"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 text-amber-200 ring-1 ring-white/20">
-                <child.icon size={15} />
-              </span>
+              <child.icon size={15} />
               {child.label}
             </Link>
           ))}
-        </div>,
-        document.body,
+        </div>
       )}
     </div>
   );
@@ -215,45 +146,34 @@ export function MemberShell({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 shadow-lg shadow-purple-900/25">
-        <div className="flex h-16 w-full items-center gap-4 px-4 sm:px-6 xl:h-[5.25rem] lg:px-10">
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2">
+      <header className="sticky top-0 z-20 border-b border-navy-100 bg-white/80 shadow-sm backdrop-blur">
+        <div className="flex h-16 w-full items-center gap-4 px-4 sm:px-6 lg:px-10">
+          <Link href="/dashboard" className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-mark.png" alt="Digital Product Hub" className="h-12 w-12 rounded-lg border-2 border-navy-800 bg-white p-0.5 shadow-[0_4px_14px_rgba(0,0,0,0.4)] xl:h-16 xl:w-16" />
+            <img src="/brand/logo.png" alt="Digital Product Hub" className="h-9 w-auto" />
           </Link>
 
-          <nav className="ml-2 hidden flex-1 items-center gap-0 overflow-x-auto px-1 py-1 [scrollbar-width:none] xl:flex">
-            {NAV_ITEMS.map((item, index) => {
-              // Thin vertical divider between items; spacing grows on wide screens.
-              const separator = index > 0 && (
-                <span
-                  aria-hidden
-                  className="mx-0.5 h-10 w-px shrink-0 bg-gradient-to-b from-transparent via-white/30 to-transparent 2xl:mx-2.5"
-                />
-              );
+          <nav className="ml-4 hidden flex-1 flex-wrap items-center gap-1 xl:flex">
+            {NAV_ITEMS.map((item) => {
               if (isNavGroup(item)) {
                 const groupActive = item.children.some((c) => c.href === pathname);
-                return (
-                  <Fragment key={item.label}>
-                    {separator}
-                    <DesktopNavGroup group={item} active={groupActive} />
-                  </Fragment>
-                );
+                return <DesktopNavGroup key={item.label} group={item} active={groupActive} />;
               }
               const active = pathname === item.href;
+              const Icon = item.icon;
               return (
-                <Fragment key={item.href}>
-                  {separator}
-                  <Link
-                    href={item.href}
-                    title={item.label}
-                    aria-label={item.label}
-                    aria-current={active ? "page" : undefined}
-                    className={NAV_ITEM_CLASS}
-                  >
-                    <NavTile icon={item.icon} label={item.label} active={active} />
-                  </Link>
-                </Fragment>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-gradient-to-r from-navy-900 to-indigo-800 text-white shadow-sm"
+                      : "text-navy-600 hover:bg-navy-50 hover:text-navy-900"
+                  }`}
+                >
+                  <Icon size={16} />
+                  {item.label}
+                </Link>
               );
             })}
           </nav>
@@ -265,20 +185,19 @@ export function MemberShell({
               <img
                 src={photoUrl ?? "/avatars/default-avatar.svg"}
                 alt=""
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-gold-400/70"
+                className="h-8 w-8 rounded-full border border-navy-100 object-cover"
               />
-              {/* On laptop widths the name gives way so every menu item fits; the photo stays. */}
-              <p className="text-sm font-medium text-white xl:hidden 2xl:block">{userLabel}</p>
+              <p className="text-sm font-medium text-navy-900">{userLabel}</p>
             </div>
             <button
               onClick={() => signOut({ callbackUrl: "/" })}
-              className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-navy-900"
               aria-label="Log out"
             >
               <LogOut size={18} />
             </button>
             <button
-              className="rounded-lg p-1.5 text-white hover:bg-white/10 xl:hidden"
+              className="text-navy-700 xl:hidden"
               onClick={() => setMobileOpen((open) => !open)}
               aria-label="Toggle menu"
             >
@@ -288,7 +207,7 @@ export function MemberShell({
         </div>
 
         {mobileOpen && (
-          <nav className="flex flex-col gap-1 border-t border-white/10 p-3 xl:hidden">
+          <nav className="flex flex-col gap-1 border-t border-navy-100 p-3 xl:hidden">
             {NAV_ITEMS.map((item) => {
               if (isNavGroup(item)) {
                 const groupActive = item.children.some((c) => c.href === pathname);
@@ -299,20 +218,18 @@ export function MemberShell({
                     <button
                       type="button"
                       onClick={() => setMobileGroupOpen(expanded ? null : item.label)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-sm font-medium uppercase ${
-                        groupActive ? "bg-white/15 text-amber-200" : "text-white hover:bg-white/10"
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                        groupActive ? "bg-navy-50 text-navy-900" : "text-navy-600 hover:bg-navy-50"
                       }`}
                     >
-                      <span className="flex items-center gap-2.5">
-                        <span className={`${MOBILE_CHIP} ${groupActive ? MOBILE_CHIP_ACTIVE : MOBILE_CHIP_IDLE}`}>
-                          <Icon size={16} />
-                        </span>
+                      <span className="flex items-center gap-2">
+                        <Icon size={16} />
                         {item.label}
                       </span>
                       <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
                     </button>
                     {expanded && (
-                      <div className="ml-7 mt-1 flex flex-col gap-1 border-l border-white/25 pl-3">
+                      <div className="mt-1 flex flex-col gap-1 border-l border-navy-100 pl-4">
                         {item.children.map((child) => {
                           const childActive = pathname === child.href;
                           return (
@@ -324,7 +241,7 @@ export function MemberShell({
                                 setMobileGroupOpen(null);
                               }}
                               className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
-                                childActive ? "bg-white/15 text-amber-200" : "text-white/85 hover:bg-white/10 hover:text-white"
+                                childActive ? "bg-navy-50 text-navy-900" : "text-navy-600 hover:bg-navy-50"
                               }`}
                             >
                               <child.icon size={16} />
@@ -345,13 +262,11 @@ export function MemberShell({
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-sm font-medium uppercase ${
-                    active ? "bg-white/15 text-amber-200" : "text-white hover:bg-white/10"
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                    active ? "bg-navy-50 text-navy-900" : "text-navy-600 hover:bg-navy-50"
                   }`}
                 >
-                  <span className={`${MOBILE_CHIP} ${active ? MOBILE_CHIP_ACTIVE : MOBILE_CHIP_IDLE}`}>
-                    <Icon size={16} />
-                  </span>
+                  <Icon size={16} />
                   {item.label}
                 </Link>
               );
@@ -362,9 +277,7 @@ export function MemberShell({
 
       <div className="flex">
         {audience === "member" && <MemberSidebar />}
-        <main className="min-w-0 flex-1">
-          <div className="mx-auto w-full max-w-[1920px]">{children}</div>
-        </main>
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
   );

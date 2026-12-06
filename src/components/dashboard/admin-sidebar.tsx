@@ -20,14 +20,9 @@ import {
   ShieldCheck,
   Settings,
   ShieldAlert,
+  TrendingUp,
   Megaphone,
   FileImage,
-  Trophy,
-  ImageUp,
-  Gift,
-  Award,
-  ScrollText,
-  Hourglass,
 } from "lucide-react";
 
 const GROUPS = [
@@ -35,13 +30,10 @@ const GROUPS = [
     heading: "MANAGE",
     items: [
       { href: "/admin/members", label: "Members", icon: Users },
-      { href: "/admin/waiting-payment", label: "Pending Payment", icon: Hourglass },
-      { href: "/admin/approvals", label: "Photo Approval", icon: ImageUp },
       { href: "/admin/products", label: "Products", icon: Package },
       { href: "/admin/categories", label: "Categories", icon: Tags },
       { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
       { href: "/admin/plans", label: "Plans", icon: FileImage },
-      { href: "/admin/cricket-teams", label: "Cricket Teams", icon: Trophy },
     ],
   },
   {
@@ -60,7 +52,6 @@ const GROUPS = [
       { href: "/admin/reports/revenue", label: "Income", icon: IndianRupee },
       { href: "/admin/payment-management", label: "E-Wallet", icon: Wallet },
       { href: "/admin/withdrawal-management", label: "Withdrawals", icon: Landmark },
-      { href: "/admin/benefit-achiever", label: "Achiever", icon: Gift },
       { href: "/admin/withdrawal-management/payment-processing", label: "Payouts", icon: ArrowRightLeft },
       { href: "/admin/orders", label: "Transactions", icon: ArrowRightLeft },
     ],
@@ -70,10 +61,8 @@ const GROUPS = [
     items: [
       { href: "/admin/reports", label: "Reports", icon: BarChart3 },
       { href: "/admin/members/all", label: "KYC & Verification", icon: ShieldCheck },
-      { href: "/admin/reward-rules", label: "Reward Rules", icon: Award },
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/security-administration", label: "Security", icon: ShieldAlert },
-      { href: "/admin/audit-log", label: "Audit Log", icon: ScrollText },
     ],
   },
 ];
@@ -116,6 +105,18 @@ export function AdminSidebar() {
           </div>
         </div>
       ))}
+
+      <div className="mt-auto rounded-xl bg-gradient-to-br from-indigo-600 to-purple-700 p-4 text-white">
+        <TrendingUp size={20} />
+        <p className="mt-2 text-sm font-semibold">Grow Your Network</p>
+        <p className="mt-1 text-xs text-white/80">Earn more income &amp; rewards.</p>
+        <Link
+          href="/admin/genealogy"
+          className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-white/15 px-3 py-2 text-xs font-medium transition-colors hover:bg-white/25"
+        >
+          View Plan
+        </Link>
+      </div>
     </aside>
   );
 }

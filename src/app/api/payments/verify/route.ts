@@ -4,7 +4,6 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { verifyCheckoutSignature } from "@/lib/payments/signature";
 import { markOrderPaid } from "@/lib/payments/activate-order";
-import { canPayOrder } from "@/lib/payments/can-pay";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
@@ -29,7 +28,7 @@ export async function POST(request: NextRequest) {
   }
 
   const order = await prisma.order.findUnique({ where: { id: orderId } });
-  if (!order || !(await canPayOrder(order.id, session.user.id))) {
+  if (!order || order.userId !== session.user.id) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 

@@ -8,8 +8,6 @@ import { ChatPopup } from "@/components/chat/chat-popup";
 
 const MAX_CHILDREN_PER_NODE = 3;
 
-export type TreeSearchMatch = { memberId: string; displayName: string; status: string };
-
 export type TreeNodeView = {
   placementId: string;
   userId: string;
@@ -220,14 +218,12 @@ export function TreeExplorer({
 }) {
   const [searchInput, setSearchInput] = useState(initialFocusMemberId ?? "");
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [matches, setMatches] = useState<TreeSearchMatch[] | null>(null);
   const [view, setView] = useState<{ root: TreeNodeView; children: TreeNodeView[] } | null>(null);
   const [pending, startTransition] = useTransition();
   const [chatTarget, setChatTarget] = useState<TreeNodeView | null>(null);
 
-  function runSearchByMemberId(memberId: string) {
+  function runSearch(memberId: string) {
     setSearchError(null);
-    setMatches(null);
     startTransition(async () => {
       const res = await fetch(`/api/tree/node?search=${encodeURIComponent(memberId)}`);
       const data = await res.json();
@@ -242,31 +238,11 @@ export function TreeExplorer({
   }
 
   function handleSearch() {
-    const query = searchInput.trim();
-    if (!query) return;
-    setSearchError(null);
-    setMatches(null);
-    startTransition(async () => {
-      const res = await fetch(`/api/tree/node?q=${encodeURIComponent(query)}`);
-      const data = await res.json();
-      if (!res.ok) {
-        setSearchError(data.error ?? "Not found.");
-        return;
-      }
-      if (data.multiple) {
-        setMatches(data.matches);
-        return;
-      }
-      setView({ root: data.node, children: data.children });
-    });
-  }
-
-  function selectMatch(memberId: string) {
-    runSearchByMemberId(memberId);
+    runSearch(searchInput);
   }
 
   useEffect(() => {
-    if (initialFocusMemberId) runSearchByMemberId(initialFocusMemberId);
+    if (initialFocusMemberId) runSearch(initialFocusMemberId);
     // Only ever run this for the member ID the page loaded with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialFocusMemberId]);
@@ -282,22 +258,15 @@ export function TreeExplorer({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            placeholder="Search by Name, Member ID, or Mobile Number"
+            placeholder="Search by Member ID"
             className="w-full rounded-lg border border-navy-200 py-2 pl-9 pr-3 text-sm shadow-sm"
           />
         </div>
         <Button size="sm" onClick={handleSearch} disabled={pending || !searchInput}>
           Search
         </Button>
-        {(view || matches) && root && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setView(null);
-              setMatches(null);
-            }}
-          >
+        {view && root && (
+          <Button size="sm" variant="ghost" onClick={() => setView(null)}>
             <X size={14} className="mr-1" />
             Reset
           </Button>
@@ -305,26 +274,7 @@ export function TreeExplorer({
       </div>
       {searchError && <p className="mt-2 text-sm text-red-600">{searchError}</p>}
 
-      {matches && (
-        <div className="mt-3 max-w-md overflow-hidden rounded-lg border border-navy-100 bg-white shadow-sm">
-          <p className="border-b border-navy-100 bg-navy-50 px-3 py-2 text-xs font-medium text-navy-500">
-            {matches.length} matches — select one to view their tree
-          </p>
-          {matches.map((m) => (
-            <button
-              key={m.memberId}
-              type="button"
-              onClick={() => selectMatch(m.memberId)}
-              className="flex w-full items-center justify-between gap-2 border-b border-navy-50 px-3 py-2 text-left text-sm last:border-b-0 hover:bg-navy-50"
-            >
-              <span className="font-medium text-navy-900">{m.displayName}</span>
-              <span className="font-mono text-xs text-navy-400">{m.memberId}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {!matches && (!shown ? (
+      {!shown ? (
         <p className="mt-8 text-center text-sm text-navy-500">{pending ? "Loading tree..." : "No tree data to show."}</p>
       ) : (
         <div className="mt-8 flex justify-center overflow-x-auto pb-4">
@@ -354,7 +304,7 @@ export function TreeExplorer({
             )}
           </div>
         </div>
-      ))}
+      )}
 
       {chatTarget && viewerUserId && (
         <ChatPopup

@@ -37,7 +37,6 @@ describe("registration actions requiring a session", () => {
     await prisma.registration.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.silverPointLedger.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.goldenPointLedger.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.memberProfile.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.user.deleteMany({ where: { email: { contains: TEST_EMAIL_FILTER } } });
 
@@ -72,7 +71,6 @@ describe("registration actions requiring a session", () => {
     await prisma.registration.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.silverPointLedger.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.goldenPointLedger.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.memberProfile.deleteMany({ where: { user: { email: { contains: TEST_EMAIL_FILTER } } } });
     await prisma.user.deleteMany({ where: { email: { contains: TEST_EMAIL_FILTER } } });
     await prisma.$disconnect();
@@ -82,7 +80,7 @@ describe("registration actions requiring a session", () => {
     mockedGetServerSession.mockResolvedValueOnce(null);
     let path: string | null = null;
     try {
-      await createReRegistrationOrder(null, "9876543210");
+      await createReRegistrationOrder(null);
     } catch (e) {
       path = redirectPath(e);
     }
@@ -94,14 +92,9 @@ describe("registration actions requiring a session", () => {
       user: { id: sponsorId, memberId: sponsorMemberId, role: "MEMBER", status: "ACTIVE" },
     });
 
-    // A bad mobile number is rejected before anything is created.
-    const bad = await createReRegistrationOrder(null, "12345");
-    expect(bad.status).toBe("error");
-    expect(await prisma.registration.count({ where: { userId: sponsorId, method: "RE_REGISTRATION" } })).toBe(0);
-
     let path: string | null = null;
     try {
-      await createReRegistrationOrder(null, "9876543210");
+      await createReRegistrationOrder(null);
     } catch (e) {
       path = redirectPath(e);
     }
@@ -115,7 +108,6 @@ describe("registration actions requiring a session", () => {
     const order = await prisma.order.findFirst({ where: { registration: { id: reRegistration!.id } } });
     expect(order?.purpose).toBe("REGISTRATION_RE");
     expect(order?.status).toBe("CREATED");
-    expect(order?.bonusMobile).toBe("9876543210");
   });
 
   it("rejects member-created registration from a non-MEMBER session", async () => {

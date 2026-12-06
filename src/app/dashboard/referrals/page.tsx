@@ -11,8 +11,7 @@ import { MemberPageShell } from "@/components/dashboard/member-page-shell";
 import { BackToDashboardLink } from "@/components/dashboard/back-to-dashboard-link";
 import { StatCard } from "@/components/ui/stat-card";
 
-export default async function MyReferralsPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const { welcome } = await searchParams;
+export default async function MyReferralsPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/dashboard/referrals");
   if (session.user.role !== "MEMBER") redirect("/dashboard");
@@ -61,19 +60,6 @@ export default async function MyReferralsPage({ searchParams }: { searchParams: 
       teamContacts={teamContacts}
     >
       <BackToDashboardLink />
-      {welcome === "1" && (
-        <div className="mb-5 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50 px-5 py-4">
-          <ol className="flex flex-wrap gap-2 text-xs font-medium">
-            <li className="rounded-full bg-green-100 px-3 py-1 text-green-800">1. Payment ✓</li>
-            <li className="rounded-full bg-green-100 px-3 py-1 text-green-800">2. Product</li>
-            <li className="rounded-full bg-navy-900 px-3 py-1 text-white">3. Share referral link</li>
-          </ol>
-          <p className="mt-3 text-base font-semibold text-navy-900">You&apos;re all set! Now share your referral link</p>
-          <p className="mt-0.5 text-sm text-navy-600">
-            Copy it or send it on WhatsApp below — everyone who joins with it becomes your referral.
-          </p>
-        </div>
-      )}
       <h1 className="text-2xl font-semibold text-navy-900">My referral links</h1>
 
       <div className="mt-4 rounded-xl border border-navy-100 bg-white p-6 shadow-sm">
@@ -140,8 +126,7 @@ export default async function MyReferralsPage({ searchParams }: { searchParams: 
       </p>
 
       <div className="mt-4 overflow-hidden rounded-xl border border-navy-100">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-2 font-medium">Member</th>
@@ -181,8 +166,7 @@ export default async function MyReferralsPage({ searchParams }: { searchParams: 
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </MemberPageShell>
   );

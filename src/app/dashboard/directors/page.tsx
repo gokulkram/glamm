@@ -93,8 +93,7 @@ export default async function DirectorsPage() {
               <p className="mt-2 text-sm text-navy-500">No members have reached the threshold yet.</p>
             ) : (
               <div className="mt-3 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-premium">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                <table className="w-full text-sm">
                   <thead className="bg-navy-50 text-left text-navy-500">
                     <tr>
                       <th className="px-4 py-3 font-medium">Rank</th>
@@ -125,8 +124,7 @@ export default async function DirectorsPage() {
                       );
                     })}
                   </tbody>
-                  </table>
-                </div>
+                </table>
               </div>
             )}
           </div>

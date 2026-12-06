@@ -1,15 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Share2, Check, Link2, Mail, Facebook, Send, Instagram, Paperclip } from "lucide-react";
-import { getActiveReferralAttachmentsAction } from "@/app/actions/referral-attachments";
+import { Share2, Check, Link2, Mail, Facebook, Send, Instagram } from "lucide-react";
 
-type Attachment = { id: string; title: string; fileUrl: string; fileName: string };
-
-function buildMessage(link: string, pdfUrl: string, selected: Attachment[], origin: string) {
-  const lines = [`Join Digital Product Hub with my referral link: ${link}`, `See our business plan: ${pdfUrl}`];
-  for (const a of selected) lines.push(`${a.title}: ${origin}${a.fileUrl}`);
-  return lines.join("\n");
+function buildMessage(link: string, pdfUrl: string) {
+  return `Join Digital Product Hub with my referral link: ${link}\nSee our business plan: ${pdfUrl}`;
 }
 
 // Simple inline WhatsApp glyph — lucide-react doesn't ship a WhatsApp icon.
@@ -24,17 +19,9 @@ function WhatsAppIcon({ size = 14 }: { size?: number }) {
 export function ShareMenuButton({ link, className }: { link: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const ref = useRef<HTMLDivElement>(null);
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const pdfUrl = `${origin}/documents/business-plan.pdf`;
-  const selected = attachments.filter((a) => selectedIds.has(a.id));
-  const message = buildMessage(link, pdfUrl, selected, origin);
-
-  useEffect(() => {
-    getActiveReferralAttachmentsAction().then(setAttachments).catch(() => {});
-  }, []);
+  const pdfUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/documents/business-plan.pdf`;
+  const message = buildMessage(link, pdfUrl);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -43,15 +30,6 @@ export function ShareMenuButton({ link, className }: { link: string; className?:
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  function toggleAttachment(id: string) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
 
   async function handleCopy() {
     try {
@@ -109,30 +87,7 @@ export function ShareMenuButton({ link, className }: { link: string; className?:
       </button>
 
       {open && (
-        <div className="absolute left-1/2 top-full z-50 mt-2 w-56 -translate-x-1/2 overflow-hidden rounded-xl border border-navy-100 bg-white py-1.5 text-left shadow-premium animate-scale-in">
-          {attachments.length > 0 && (
-            <>
-              <p className="px-4 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-navy-400">
-                Attach documents
-              </p>
-              {attachments.map((a) => (
-                <label
-                  key={a.id}
-                  className="flex cursor-pointer items-center gap-2 px-4 py-1.5 text-sm text-navy-700 hover:bg-navy-50"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.has(a.id)}
-                    onChange={() => toggleAttachment(a.id)}
-                    className="shrink-0"
-                  />
-                  <Paperclip size={13} className="shrink-0 text-navy-400" />
-                  <span className="truncate">{a.title}</span>
-                </label>
-              ))}
-              <div className="my-1 border-t border-navy-100" />
-            </>
-          )}
+        <div className="absolute left-1/2 top-full z-50 mt-2 w-48 -translate-x-1/2 overflow-hidden rounded-xl border border-navy-100 bg-white py-1.5 text-left shadow-premium animate-scale-in">
           {options.map((option) => {
             const Icon = option.icon;
             return (

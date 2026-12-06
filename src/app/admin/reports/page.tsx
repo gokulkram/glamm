@@ -12,16 +12,7 @@ import {
   Award,
   Download,
   ArrowRight,
-  MessageSquareWarning,
-  Hourglass,
-  CheckCircle2,
-  AlarmClock,
-  PackageX,
-  Undo2,
-  Timer,
-  CalendarRange,
 } from "lucide-react";
-import { complaintWhere, OVERDUE_DAYS } from "@/lib/complaint-reports";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getTotalJoiningStats, getTotalCollection } from "@/lib/admin-reports";
@@ -32,8 +23,7 @@ export default async function ReportsAndAnalyticsPage() {
   if (!session) redirect("/login?callbackUrl=/admin/reports");
   if (session.user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
-  const now = new Date();
-  const [joiningStats, collection, totalNetwork, rewardsIssued, [totalComplaints, pendingComplaints, resolvedComplaints, overdueComplaints]] = await Promise.all([
+  const [joiningStats, collection, totalNetwork, rewardsIssued] = await Promise.all([
     getTotalJoiningStats(),
     getTotalCollection(),
     prisma.treePlacement.count(),
@@ -42,12 +32,6 @@ export default async function ReportsAndAnalyticsPage() {
       prisma.goldenPointLedger.count({ where: { status: "APPROVED" } }),
       prisma.bonusPointLedger.count({ where: { status: "APPROVED" } }),
     ]).then(([s, g, b]) => s + g + b),
-    Promise.all([
-      prisma.supportTicket.count({ where: complaintWhere("all", now) }),
-      prisma.supportTicket.count({ where: complaintWhere("pending", now) }),
-      prisma.supportTicket.count({ where: complaintWhere("resolved", now) }),
-      prisma.supportTicket.count({ where: complaintWhere("overdue", now) }),
-    ]),
   ]);
 
   return (
@@ -72,24 +56,6 @@ export default async function ReportsAndAnalyticsPage() {
         <HubCard href="/admin/reports/silver-points" icon={Coins} color="amber" title="Silver Point Report" description="Silver Points issued, by status, and the top holders." />
         <HubCard href="/admin/reports/rewards" icon={Award} color="pink" title="Reward Report" description="Reward rules and how many Silver, Golden, and Bonus Points were issued." />
         <HubCard href="/admin/products/download-history" icon={Download} color="blue" title="Product Download Report" description="Every individual product file download, newest first." />
-      </div>
-
-      <h2 className="mt-10 text-lg font-semibold text-navy-900">Complaints &amp; Grievances</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={MessageSquareWarning} label="Total complaints" value={totalComplaints} color="blue" href="/admin/reports/complaints?filter=all" />
-        <StatCard icon={Hourglass} label="Pending complaints" value={pendingComplaints} color="amber" href="/admin/reports/complaints?filter=pending" />
-        <StatCard icon={CheckCircle2} label="Resolved complaints" value={resolvedComplaints} color="green" href="/admin/reports/complaints?filter=resolved" />
-        <StatCard icon={AlarmClock} label="Overdue complaints" value={overdueComplaints} color="rose" href="/admin/reports/complaints?filter=overdue" />
-      </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <HubCard href="/admin/reports/complaints?filter=all" icon={MessageSquareWarning} color="blue" title="Total Complaints" description="Every complaint members have raised." />
-        <HubCard href="/admin/reports/complaints?filter=pending" icon={Hourglass} color="amber" title="Pending Complaints" description="Complaints still open or in progress." />
-        <HubCard href="/admin/reports/complaints?filter=resolved" icon={CheckCircle2} color="green" title="Resolved Complaints" description="Complaints resolved or closed, with time taken." />
-        <HubCard href="/admin/reports/complaints?filter=overdue" icon={AlarmClock} color="rose" title="Overdue Complaints" description={`Complaints still open after ${OVERDUE_DAYS} days.`} />
-        <HubCard href="/admin/reports/complaints/by-product" icon={PackageX} color="purple" title="Product-wise Complaints" description="Complaints per product, with complaint rate against sales." />
-        <HubCard href="/admin/reports/refund-requests" icon={Undo2} color="pink" title="Refund Requests" description="Refund requests by status and month, with amounts." />
-        <HubCard href="/admin/reports/complaints/resolution-time" icon={Timer} color="teal" title="Complaint Resolution Time" description="Average and median time to resolve, and the slowest cases." />
-        <HubCard href="/admin/reports/grievance-monthly" icon={CalendarRange} color="indigo" title="Monthly Grievance Report" description="Complaints received and resolved per month — printable." />
       </div>
     </div>
   );

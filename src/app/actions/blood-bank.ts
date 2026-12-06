@@ -12,7 +12,6 @@ import {
   acceptDonorResponse,
   markDonationCompleted,
 } from "@/lib/blood-bank";
-import { grantBloodDonorOptInBonusPoints } from "@/lib/points/bonus-rules";
 import type { BloodBankActionState } from "@/lib/blood-bank-action-state";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
@@ -22,7 +21,6 @@ export async function setBloodDonorAvailabilityAction(available: boolean): Promi
   if (!session) return { ok: false, error: "You must be logged in." };
 
   await setDonorAvailability(session.user.id, available);
-  if (available) await grantBloodDonorOptInBonusPoints(session.user.id);
   revalidatePath("/dashboard/blood-bank");
   return { ok: true };
 }

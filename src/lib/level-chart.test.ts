@@ -108,35 +108,4 @@ describe("getApplicationLevelChart", () => {
     expect(chain[8]?.memberId).toBe("DPHLVLCHT4LONE");
     expect(chain.slice(0, 8).every((row) => row === null)).toBe(true);
   });
-
-  it("hides an upline's photo and mobile when they turn them off, but never the viewer's own", async () => {
-    const upline = await makeMember("DPHLVLCHT5", `${EMAIL_FILTER}-up5@example.com`);
-    await prisma.user.update({ where: { id: upline.id }, data: { photoUrl: "/member-photos/up5.jpg" } });
-    await placeAsNewRoot(upline.id);
-    const viewer = await makeMember("DPHLVLCHT5V", `${EMAIL_FILTER}-viewer5@example.com`);
-    await prisma.user.update({ where: { id: viewer.id }, data: { photoUrl: "/member-photos/v5.jpg" } });
-    await placeUnderSponsor(viewer.id, upline.id);
-
-    // Shown by default.
-    let chain = await getApplicationLevelChart(viewer.id);
-    expect(chain[7]).toMatchObject({ photoUrl: "/member-photos/up5.jpg", mobile: upline.mobile });
-
-    // Both turned off: the upline's row hides them; the viewer's own row still shows theirs.
-    await prisma.memberProfile.update({
-      where: { userId: upline.id },
-      data: { showPhotoInLevelChart: false, showMobileInLevelChart: false },
-    });
-    await prisma.memberProfile.update({
-      where: { userId: viewer.id },
-      data: { showPhotoInLevelChart: false, showMobileInLevelChart: false },
-    });
-    chain = await getApplicationLevelChart(viewer.id);
-    expect(chain[7]).toMatchObject({ photoUrl: null, mobile: null });
-    expect(chain[8]).toMatchObject({ photoUrl: "/member-photos/v5.jpg", mobile: viewer.mobile });
-
-    // Only the mobile hidden.
-    await prisma.memberProfile.update({ where: { userId: upline.id }, data: { showPhotoInLevelChart: true } });
-    chain = await getApplicationLevelChart(viewer.id);
-    expect(chain[7]).toMatchObject({ photoUrl: "/member-photos/up5.jpg", mobile: null });
-  });
 });

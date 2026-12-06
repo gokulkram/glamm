@@ -22,7 +22,6 @@ export function UpiQrPayment({
   isPlaceholder,
   shareUrl,
   defaultMobile,
-  successHref,
 }: {
   orderId: string;
   orderNumber: string;
@@ -31,8 +30,6 @@ export function UpiQrPayment({
   isPlaceholder: boolean;
   shareUrl: string;
   defaultMobile: string;
-  /** Where to go once the payment is confirmed; stays on the page when omitted. */
-  successHref?: string;
 }) {
   const router = useRouter();
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -64,8 +61,7 @@ export function UpiQrPayment({
     const { confirmUpiSelfReportedPayment } = await import("@/app/actions/payments");
     const result = await confirmUpiSelfReportedPayment(orderId, mobile.trim());
     if (result.ok) {
-      if (successHref) router.push(successHref);
-      else router.refresh();
+      router.refresh();
     } else {
       setError(result.error);
       setPending(false);

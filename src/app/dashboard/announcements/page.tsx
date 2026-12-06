@@ -2,30 +2,16 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { Eye, Download } from "lucide-react";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getActiveAnnouncementsForUser } from "@/lib/announcements";
-import { getChatContacts } from "@/lib/chat";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
 
 export default async function AnnouncementsPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/dashboard/announcements");
 
-  const isMember = session.user.role === "MEMBER";
-  const [announcements, placement, teamContacts] = await Promise.all([
-    getActiveAnnouncementsForUser(session.user.id),
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-    isMember ? getChatContacts(session.user.id) : [],
-  ]);
+  const announcements = await getActiveAnnouncementsForUser(session.user.id);
 
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember={isMember}
-      level={placement?.level ?? null}
-      teamContacts={teamContacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold text-navy-900">Announcements</h1>
       <p className="mt-1 text-sm text-navy-600">Company announcements relevant to you, for a limited time.</p>
 
@@ -66,6 +52,6 @@ export default async function AnnouncementsPage() {
           ))}
         </div>
       )}
-    </MemberPageShell>
+    </div>
   );
 }

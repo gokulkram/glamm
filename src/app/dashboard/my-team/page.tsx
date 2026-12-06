@@ -52,8 +52,7 @@ export default async function MyTeamPage() {
       ) : (
         <div className="mt-6 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-premium">
           <div className="h-1.5 w-full bg-gradient-to-r from-navy-800 to-indigo-600" />
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <table className="w-full text-sm">
             <thead className="bg-navy-50 text-left text-navy-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Member</th>
@@ -80,8 +79,7 @@ export default async function MyTeamPage() {
                 </tr>
               ))}
             </tbody>
-            </table>
-          </div>
+          </table>
         </div>
       )}
     </MemberPageShell>

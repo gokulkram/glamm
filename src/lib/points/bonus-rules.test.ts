@@ -3,10 +3,8 @@ import { prisma } from "@/lib/prisma";
 import {
   grantBankDetailsBonusPoints,
   grantOnlinePaymentBonusPoints,
-  grantRegistrationPaymentBonusPoints,
   BONUS_BANK_DETAILS_RULE_CODE,
   BONUS_ONLINE_PAYMENT_RULE_CODE,
-  BONUS_REGISTRATION_PAYMENT_RULE_CODE,
 } from "@/lib/points/bonus-rules";
 
 const EMAIL_FILTER = "dph-vitest-bonus-rules";
@@ -37,7 +35,6 @@ async function setRuleEnabled(code: string, enabled: boolean, points: number) {
 describe("bonus points rules", () => {
   let originalBankRule: { isEnabled: boolean; config: unknown } | null;
   let originalPaymentRule: { isEnabled: boolean; config: unknown } | null;
-  let originalRegistrationPaymentRule: { isEnabled: boolean; config: unknown } | null;
 
   async function cleanup() {
     await prisma.bonusPointLedger.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
@@ -51,23 +48,12 @@ describe("bonus points rules", () => {
     originalBankRule = bankRule ? { isEnabled: bankRule.isEnabled, config: bankRule.config } : null;
     const paymentRule = await prisma.rewardRule.findUnique({ where: { code: BONUS_ONLINE_PAYMENT_RULE_CODE } });
     originalPaymentRule = paymentRule ? { isEnabled: paymentRule.isEnabled, config: paymentRule.config } : null;
-    const registrationPaymentRule = await prisma.rewardRule.findUnique({ where: { code: BONUS_REGISTRATION_PAYMENT_RULE_CODE } });
-    originalRegistrationPaymentRule = registrationPaymentRule
-      ? { isEnabled: registrationPaymentRule.isEnabled, config: registrationPaymentRule.config }
-      : null;
   });
 
   afterAll(async () => {
     await cleanup();
     if (originalBankRule) await setRuleEnabled(BONUS_BANK_DETAILS_RULE_CODE, originalBankRule.isEnabled, (originalBankRule.config as { points: number }).points);
     if (originalPaymentRule) await setRuleEnabled(BONUS_ONLINE_PAYMENT_RULE_CODE, originalPaymentRule.isEnabled, (originalPaymentRule.config as { points: number }).points);
-    if (originalRegistrationPaymentRule) {
-      await setRuleEnabled(
-        BONUS_REGISTRATION_PAYMENT_RULE_CODE,
-        originalRegistrationPaymentRule.isEnabled,
-        (originalRegistrationPaymentRule.config as { points: number }).points,
-      );
-    }
     await prisma.$disconnect();
   });
 
@@ -146,29 +132,6 @@ describe("bonus points rules", () => {
     expect(entries[0]?.sourceType).toBe("PRODUCT_PURCHASE_PAYMENT");
 
     await grantOnlinePaymentBonusPoints("fake-order-id-2", user.id); // same order again
-    const entriesAfter = await prisma.bonusPointLedger.findMany({ where: { userId: user.id } });
-    expect(entriesAfter).toHaveLength(1);
-  });
-
-  it("registration payment: does nothing when the rule is disabled", async () => {
-    await setRuleEnabled(BONUS_REGISTRATION_PAYMENT_RULE_CODE, false, 3);
-    const user = await makeUser("BONUSREGOFF", `${EMAIL_FILTER}-regoff@example.com`);
-    await grantRegistrationPaymentBonusPoints("fake-reg-order-id-1", user.id);
-    const entries = await prisma.bonusPointLedger.findMany({ where: { userId: user.id } });
-    expect(entries).toHaveLength(0);
-  });
-
-  it("registration payment: awards 3 APPROVED points once per order id, never twice for the same order", async () => {
-    await setRuleEnabled(BONUS_REGISTRATION_PAYMENT_RULE_CODE, true, 3);
-    const user = await makeUser("BONUSREGON", `${EMAIL_FILTER}-regon@example.com`);
-    await grantRegistrationPaymentBonusPoints("fake-reg-order-id-2", user.id);
-    const entries = await prisma.bonusPointLedger.findMany({ where: { userId: user.id } });
-    expect(entries).toHaveLength(1);
-    expect(entries[0]?.points).toBe(3);
-    expect(entries[0]?.status).toBe("APPROVED");
-    expect(entries[0]?.sourceType).toBe("REGISTRATION_PAYMENT");
-
-    await grantRegistrationPaymentBonusPoints("fake-reg-order-id-2", user.id); // same order again
     const entriesAfter = await prisma.bonusPointLedger.findMany({ where: { userId: user.id } });
     expect(entriesAfter).toHaveLength(1);
   });

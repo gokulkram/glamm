@@ -43,10 +43,9 @@ export default async function TreeLevelsPage() {
           </Link>
         </p>
       ) : (
-        <div className="mt-6 w-full overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-premium">
+        <div className="mt-6 max-w-2xl overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-premium">
           <div className="h-1.5 w-full bg-gradient-to-r from-navy-800 to-indigo-600" />
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <table className="w-full text-sm">
             <thead className="bg-navy-50 text-left text-navy-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Level</th>
@@ -57,7 +56,6 @@ export default async function TreeLevelsPage() {
             <tbody>
               {rows.map((row) => {
                 const pct = row.available > 0 ? Math.min(100, Math.round((row.filled / row.available) * 100)) : 0;
-                const isComplete = pct >= 100;
                 return (
                   <tr key={row.level} className="border-t border-navy-100">
                     <td className="px-5 py-3 font-medium text-navy-900">
@@ -68,33 +66,20 @@ export default async function TreeLevelsPage() {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <span className="w-16 shrink-0 text-navy-700">{row.filled.toLocaleString()}</span>
-                        <div className="h-3 flex-1 overflow-hidden rounded-full bg-navy-100 shadow-[inset_0_1px_3px_rgba(13,23,48,0.15)]">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-navy-100">
                           <div
-                            className={`relative h-full rounded-full bg-gradient-to-r transition-all duration-700 ease-out ${
-                              isComplete
-                                ? "from-emerald-500 to-green-400 shadow-[0_0_10px_rgba(16,185,129,0.6)]"
-                                : "from-navy-800 via-indigo-600 to-purple-500 shadow-[0_0_10px_rgba(79,70,229,0.5)]"
-                            }`}
-                            style={{ width: `${Math.max(pct, 2)}%` }}
-                          >
-                            <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.45)_50%,transparent_65%)] bg-[length:200%_100%] animate-shimmer" />
-                          </div>
+                            className="h-full rounded-full bg-gradient-to-r from-navy-800 to-indigo-600"
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
-                        <span
-                          className={`w-10 shrink-0 text-right text-xs font-semibold ${
-                            isComplete ? "text-green-600" : "text-indigo-500"
-                          }`}
-                        >
-                          {pct}%
-                        </span>
+                        <span className="w-10 shrink-0 text-right text-xs text-navy-400">{pct}%</span>
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-            </table>
-          </div>
+          </table>
         </div>
       )}
     </MemberPageShell>

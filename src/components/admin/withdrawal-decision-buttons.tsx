@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { decideWithdrawalRequest } from "@/app/actions/withdrawals";
 import { Button } from "@/components/ui/button";
 
-export function WithdrawalDecisionButtons({ requestId, rejectOnly = false }: { requestId: string; rejectOnly?: boolean }) {
+export function WithdrawalDecisionButtons({ requestId }: { requestId: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "approve" | "reject">("idle");
   const [note, setNote] = useState("");
@@ -28,11 +28,9 @@ export function WithdrawalDecisionButtons({ requestId, rejectOnly = false }: { r
   if (mode === "idle") {
     return (
       <div className="flex justify-end gap-2">
-        {!rejectOnly && (
-          <button type="button" className="text-xs font-medium text-green-700 underline" onClick={() => setMode("approve")}>
-            Approve
-          </button>
-        )}
+        <button type="button" className="text-xs font-medium text-green-700 underline" onClick={() => setMode("approve")}>
+          Approve
+        </button>
         <button type="button" className="text-xs font-medium text-red-600 underline" onClick={() => setMode("reject")}>
           Reject
         </button>

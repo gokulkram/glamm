@@ -35,7 +35,6 @@ describe("POST /api/webhooks/razorpay", () => {
     await prisma.paymentWebhook.deleteMany({ where: { eventType: { in: ["payment.captured", "payment.failed"] } } });
     await prisma.invoice.deleteMany({ where: { order: { user: { email: EMAIL } } } });
     await prisma.payment.deleteMany({ where: { gatewayOrderId } });
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: EMAIL } } });
     await prisma.order.deleteMany({ where: { user: { email: EMAIL } } });
     await prisma.registration.deleteMany({ where: { user: { email: EMAIL } } });
     await prisma.user.deleteMany({ where: { email: EMAIL } });
@@ -84,7 +83,6 @@ describe("POST /api/webhooks/razorpay", () => {
     await prisma.paymentWebhook.deleteMany({ where: { eventType: { in: ["payment.captured", "payment.failed"] } } });
     await prisma.payment.deleteMany({ where: { orderId } });
     await prisma.invoice.deleteMany({ where: { orderId } });
-    await prisma.bonusPointLedger.deleteMany({ where: { userId } });
     await prisma.order.deleteMany({ where: { id: orderId } });
     await prisma.registration.deleteMany({ where: { id: registrationId } });
     await prisma.user.deleteMany({ where: { id: userId } });

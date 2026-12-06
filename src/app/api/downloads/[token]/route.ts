@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { verifyDownloadToken } from "@/lib/download-token";
-import { readPrivateFile } from "@/lib/storage";
+import { readPrivateFileStream } from "@/lib/storage";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 export async function GET(
@@ -62,9 +62,10 @@ export async function GET(
     },
   });
 
-  const buffer = await readPrivateFile(file.storageKey);
+  const stream = await readPrivateFileStream(file.storageKey);
+  if (!stream) return NextResponse.json({ error: "File not found." }, { status: 404 });
 
-  return new NextResponse(buffer, {
+  return new NextResponse(stream, {
     headers: {
       "Content-Type": file.mimeType,
       "Content-Disposition": `attachment; filename="${file.originalFileName.replace(/"/g, "")}"`,

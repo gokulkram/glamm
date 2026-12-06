@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
 const STATUS_VALUES = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
-const TYPE_VALUES = ["COMPLAINT", "QUERY", "DISPUTE", "FEEDBACK", "OTHER"] as const;
+const TYPE_VALUES = ["COMPLAINT", "QUERY", "DISPUTE", "OTHER"] as const;
 
 export default async function AdminTicketsAllPage({
   searchParams,
@@ -51,8 +51,7 @@ export default async function AdminTicketsAllPage({
       <h1 className="mt-3 text-2xl font-semibold text-navy-900">Member Support Tickets</h1>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-navy-100">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-2 font-medium">Subject</th>
@@ -88,8 +87,7 @@ export default async function AdminTicketsAllPage({
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </div>
   );

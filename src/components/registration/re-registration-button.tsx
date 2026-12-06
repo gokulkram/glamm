@@ -1,26 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { UserPlus, Smartphone } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { createReRegistrationOrder, type ReEntryTarget } from "@/app/actions/registration";
 import { Button } from "@/components/ui/button";
 import type { ReEntryCandidate } from "@/lib/reentry/candidates";
 
 const DEFAULT_AVATAR = "/avatars/default-avatar.svg";
 
-export function ReRegistrationForm({
-  amountInr,
-  candidates,
-  currentMobile,
-}: {
-  amountInr: number;
-  candidates: ReEntryCandidate[];
-  /** The member's mobile on file, shown pre-filled and editable. */
-  currentMobile: string;
-}) {
+export function ReRegistrationForm({ amountInr, candidates }: { amountInr: number; candidates: ReEntryCandidate[] }) {
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
   const [manualMemberId, setManualMemberId] = useState("");
-  const [bonusMobile, setBonusMobile] = useState(currentMobile);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -42,13 +32,8 @@ export function ReRegistrationForm({
         ? { memberId: manualMemberId.trim() }
         : null;
 
-    if (!/^\d{10,15}$/.test(bonusMobile.trim())) {
-      setError("Enter a valid mobile number (10–15 digits) for bonus points.");
-      return;
-    }
-
     startTransition(async () => {
-      const result = await createReRegistrationOrder(target, bonusMobile.trim());
+      const result = await createReRegistrationOrder(target);
       if (result.status === "error") setError(result.error);
     });
   }
@@ -101,30 +86,6 @@ export function ReRegistrationForm({
         />
         <p className="mt-1 text-xs text-navy-500">
           Must be in your own downline, and have an open re-entry slot. Leave both blank for a fresh standalone position.
-        </p>
-      </div>
-
-      <div>
-        <label htmlFor="bonusMobile" className="block text-sm font-medium text-navy-800">
-          Mobile number for bonus points <span className="text-red-500">*</span>
-        </label>
-        <div className="relative mt-1">
-          <Smartphone size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-400" />
-          <input
-            id="bonusMobile"
-            value={bonusMobile}
-            onChange={(e) => setBonusMobile(e.target.value.replace(/\D/g, "").slice(0, 15))}
-            inputMode="numeric"
-            autoComplete="tel"
-            placeholder="98XXXXXXXX"
-            className="w-full rounded-lg border border-navy-200 py-2 pl-9 pr-3 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-        </div>
-        <p className="mt-1 text-xs text-navy-500">
-          {bonusMobile === currentMobile
-            ? "Your current mobile number. Change it if you want a different number recorded for this order."
-            : "Changed for this order only. Your account mobile stays the same."}{" "}
-          Bonus points always go to your own account.
         </p>
       </div>
 

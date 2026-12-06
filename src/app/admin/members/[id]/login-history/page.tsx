@@ -28,8 +28,7 @@ export default async function MemberLoginHistoryPage({ params }: { params: Promi
       <p className="mt-1 text-sm text-navy-600">{member.memberId}</p>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-navy-100">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-2 font-medium">Date &amp; time</th>
@@ -53,8 +52,7 @@ export default async function MemberLoginHistoryPage({ params }: { params: Promi
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </div>
   );

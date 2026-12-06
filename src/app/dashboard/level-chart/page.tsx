@@ -9,8 +9,6 @@ import { LevelChartTable } from "@/components/level-chart/level-chart-table";
 import { MemberPageShell } from "@/components/dashboard/member-page-shell";
 import { MemberSummaryCard } from "@/components/dashboard/member-summary-card";
 import type { LegSlot } from "@/components/tree/leg-form-card";
-import { isAwaitingMatching } from "@/lib/tree/matching";
-import { AwaitingMatchingNotice } from "@/components/level-chart/awaiting-matching-notice";
 
 export default async function LevelChartPage() {
   const session = await getServerSession(authOptions);
@@ -20,19 +18,12 @@ export default async function LevelChartPage() {
   const { user } = session;
   const isMember = user.role === "MEMBER";
 
-  const awaitingMatching = isMember && (await isAwaitingMatching(user.id));
-
   const [rows, placementWithChildren, teamContacts, selfSummary] = await Promise.all([
-    awaitingMatching ? Promise.resolve([]) : getApplicationLevelChart(user.id),
+    getApplicationLevelChart(user.id),
     isMember
       ? prisma.treePlacement.findUnique({
           where: { userId: user.id },
-          include: {
-            children: {
-              include: { user: { include: { profile: { select: { showPhotoInLevelChart: true } } } } },
-              orderBy: { position: "asc" },
-            },
-          },
+          include: { children: { include: { user: true }, orderBy: { position: "asc" } } },
         })
       : null,
     isMember ? getChatContacts(user.id) : [],
@@ -47,8 +38,7 @@ export default async function LevelChartPage() {
           filled: true,
           memberId: child.user.memberId,
           name: child.user.name,
-          // Respects the leg member's "Show my photo" Level Chart setting.
-          photoUrl: child.user.profile?.showPhotoInLevelChart === false ? null : child.user.photoUrl,
+          photoUrl: child.user.photoUrl,
           status: child.user.status,
         }
       : { position, filled: false };
@@ -85,7 +75,9 @@ export default async function LevelChartPage() {
             introducer above it).
           </p>
 
-          <div className="mt-6">{awaitingMatching ? <AwaitingMatchingNotice /> : <LevelChartTable rows={rows} />}</div>
+          <div className="mt-6">
+            <LevelChartTable rows={rows} />
+          </div>
         </div>
       </div>
     </MemberPageShell>

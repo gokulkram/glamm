@@ -4,8 +4,6 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getNodeWithChildren } from "@/lib/tree/view";
 import { TreeExplorer } from "@/components/tree/tree-explorer";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
-import { getChatContacts } from "@/lib/chat";
 
 export default async function MyTreePage({
   searchParams,
@@ -17,20 +15,10 @@ export default async function MyTreePage({
   if (session.user.role === "SUPER_ADMIN") redirect("/admin/tree");
 
   const { focus } = await searchParams;
-  const isMember = session.user.role === "MEMBER";
-  const [placement, teamContacts] = await Promise.all([
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-    isMember ? getChatContacts(session.user.id) : [],
-  ]);
+  const placement = await prisma.treePlacement.findUnique({ where: { userId: session.user.id } });
 
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember={isMember}
-      level={placement?.level ?? null}
-      teamContacts={teamContacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold text-navy-900">My tree view</h1>
       <p className="mt-1 text-sm text-navy-600">
         Up to 10 levels of your own downline. Referral attribution and tree placement are kept
@@ -45,7 +33,7 @@ export default async function MyTreePage({
       ) : (
         <TreeViewSection placementId={placement.id} viewerUserId={session.user.id} focus={focus} />
       )}
-    </MemberPageShell>
+    </div>
   );
 }
 

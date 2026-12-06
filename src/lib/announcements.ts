@@ -60,7 +60,6 @@ export async function createAnnouncement(
     recipientIds,
     "New announcement",
     data.caption?.trim() ? data.caption.trim() : "A new announcement was posted.",
-    "/dashboard/announcements",
   );
 
   return announcement;

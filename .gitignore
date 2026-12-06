@@ -10,3 +10,11 @@ pgdata_log.txt
 .DS_Store
 coverage
 *.tsbuildinfo
+/backups
+*.dump
+.vercel
+.env.bak*
+# user uploads (stored in Vercel Blob in production)
+/public/member-photos
+/public/chat-attachments
+/.env.vercel

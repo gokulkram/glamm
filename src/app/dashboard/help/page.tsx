@@ -3,10 +3,7 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { FileText, ShieldCheck, RotateCcw, LifeBuoy, MapPin } from "lucide-react";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { COMPANY_NAME, COMPANY_ADDRESS } from "@/lib/company";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
-import { getChatContacts } from "@/lib/chat";
 
 const POLICY_LINKS = [
   { href: "/terms", label: "Terms & Conditions", icon: FileText },
@@ -18,20 +15,8 @@ export default async function HelpPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/dashboard/help");
 
-  const isMember = session.user.role === "MEMBER";
-  const [placement, teamContacts] = await Promise.all([
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-    isMember ? getChatContacts(session.user.id) : [],
-  ]);
-
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember={isMember}
-      level={placement?.level ?? null}
-      teamContacts={teamContacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold text-navy-900">Help</h1>
       <p className="mt-1 text-sm text-navy-600">Company policies and how to reach support.</p>
 
@@ -84,6 +69,6 @@ export default async function HelpPage() {
           </div>
         </div>
       </div>
-    </MemberPageShell>
+    </div>
   );
 }

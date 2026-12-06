@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { getConversation, isTyping } from "@/lib/chat";
+import { getConversation } from "@/lib/chat";
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -11,12 +11,8 @@ export async function GET(request: NextRequest) {
   if (!otherUserId) return NextResponse.json({ error: "Missing 'with' parameter." }, { status: 400 });
 
   try {
-    const [messages, otherIsTyping] = await Promise.all([
-      getConversation(session.user.id, otherUserId),
-      isTyping(session.user.id, otherUserId),
-    ]);
+    const messages = await getConversation(session.user.id, otherUserId);
     return NextResponse.json({
-      isTyping: otherIsTyping,
       messages: messages.map((m) => ({
         id: m.id,
         senderId: m.senderId,
@@ -25,14 +21,6 @@ export async function GET(request: NextRequest) {
         attachmentUrl: m.attachmentUrl,
         durationSec: m.durationSec,
         createdAt: m.createdAt.toISOString(),
-        editedAt: m.editedAt?.toISOString() ?? null,
-        isDeleted: m.isDeleted,
-        isForwarded: m.isForwarded,
-        pinnedAt: m.pinnedAt?.toISOString() ?? null,
-        starredByMe: m.starredByMe,
-        reactions: m.reactions,
-        replyTo: m.replyTo,
-        read: m.read,
       })),
     });
   } catch (error) {

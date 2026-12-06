@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { createBloodRequestAction } from "@/app/actions/blood-bank";
 import { initialBloodBankActionState } from "@/lib/blood-bank-action-state";
-import { BLOOD_GROUPS } from "@/lib/blood-groups";
+import { BLOOD_GROUPS } from "@/lib/blood-bank";
 import { Button } from "@/components/ui/button";
 
 export function BloodRequestForm() {

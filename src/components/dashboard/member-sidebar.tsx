@@ -10,17 +10,12 @@ import {
   Share2,
   ListTree,
   GitBranch,
-  Layers,
   Receipt,
   Landmark,
   TrendingUp,
   HelpCircle,
   Phone,
   Users,
-  Award,
-  Crown,
-  ScrollText,
-  FileBarChart,
 } from "lucide-react";
 
 const GROUPS = [
@@ -30,19 +25,14 @@ const GROUPS = [
       { href: "/dashboard/profile", label: "My Profile", icon: UserCircle },
       { href: "/dashboard/wallet", label: "My Wallet", icon: Wallet },
       { href: "/dashboard/my-purchases", label: "My Purchases", icon: ShoppingBag },
-      { href: "/dashboard/my-award", label: "My Award", icon: Award },
-      { href: "/dashboard/point-terms", label: "Point Terms", icon: ScrollText },
-      { href: "/dashboard/directors", label: "Directors", icon: Crown },
     ],
   },
   {
     heading: "NETWORK",
     items: [
-      { href: "/dashboard/level-chart", label: "Application Levels", icon: ListTree },
-      { href: "/dashboard/tree", label: "Genealogy Tree", icon: GitBranch },
       { href: "/dashboard/referrals", label: "My Referrals", icon: Share2 },
-      { href: "/dashboard/tree-levels", label: "Level View", icon: Layers },
-      { href: "/dashboard/my-team", label: "My Team", icon: Users },
+      { href: "/dashboard/level-chart", label: "Level View", icon: ListTree },
+      { href: "/dashboard/tree", label: "Genealogy Tree", icon: GitBranch },
     ],
   },
   {
@@ -51,7 +41,7 @@ const GROUPS = [
       { href: "/dashboard/transactions", label: "My Transactions", icon: Receipt },
       { href: "/dashboard/withdrawals", label: "Withdrawals", icon: Landmark },
       { href: "/dashboard/income", label: "Income Report", icon: TrendingUp },
-      { href: "/dashboard/wallet/reports", label: "Wallet Reports", icon: FileBarChart },
+      { href: "/dashboard/wallet", label: "E-Wallet", icon: Wallet },
     ],
   },
   {
@@ -67,7 +57,7 @@ export function MemberSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-60 shrink-0 flex-col gap-6 overflow-y-auto border-r border-navy-100 bg-white px-4 py-6 xl:flex">
+    <aside className="hidden w-60 shrink-0 flex-col gap-6 overflow-y-auto border-r border-navy-100 bg-white px-4 py-6 lg:flex">
       <Link
         href="/dashboard"
         className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${

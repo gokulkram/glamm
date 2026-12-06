@@ -13,15 +13,11 @@ function sampleRow(level: number): LevelChartRow {
   const svg = generateInitialsAvatarSvg(name, `sample-level-${level}`);
   return {
     level,
-    userId: `sample-${level}`,
     memberId: `SAMPLE${String(level).padStart(3, "0")}`,
     name,
     photoUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
     city: SAMPLE_CITIES[level % SAMPLE_CITIES.length]!,
     mobile: `9${String(800000000 + level * 11111111).padStart(9, "0")}`,
-    silverPoints: 0,
-    bonusPoints: 0,
-    totalBonusPoints: 0,
   };
 }
 
@@ -41,11 +37,6 @@ export function LevelChartTable({ rows }: { rows: (LevelChartRow | null)[] }) {
               <th className="px-4 py-3 font-medium">Photo</th>
               <th className="px-4 py-3 font-medium">ID Number</th>
               <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 text-right font-medium">Silver Points</th>
-              <th className="px-4 py-3 text-right font-medium">Bonus Points</th>
-              <th className="px-4 py-3 text-right font-medium" title="Bonus Points summed across the member's account and all their re-entry registrations">
-                Total Bonus Points
-              </th>
               <th className="px-4 py-3 font-medium">City</th>
               <th className="px-4 py-3 font-medium">Mobile</th>
             </tr>
@@ -83,25 +74,8 @@ export function LevelChartTable({ rows }: { rows: (LevelChartRow | null)[] }) {
                       )}
                     </span>
                   </td>
-                  {/* Sample rows are placeholders, so they get no point figures. */}
-                  <td className={`px-4 py-2.5 text-right tabular-nums ${isSample ? "text-navy-300" : "font-semibold text-slate-600"}`}>
-                    {isSample ? "—" : row.silverPoints.toLocaleString("en-IN")}
-                  </td>
-                  <td className={`px-4 py-2.5 text-right tabular-nums ${isSample ? "text-navy-300" : "font-semibold text-amber-700"}`}>
-                    {isSample ? "—" : row.bonusPoints.toLocaleString("en-IN")}
-                  </td>
-                  {/* Bonus points summed over the member's account and its re-entry registrations. */}
-                  <td className={`px-4 py-2.5 text-right tabular-nums ${isSample ? "text-navy-300" : "font-bold text-indigo-700"}`}>
-                    {isSample ? "—" : row.totalBonusPoints.toLocaleString("en-IN")}
-                  </td>
                   <td className={`px-4 py-2.5 ${isSample ? "italic text-navy-400" : "text-navy-700"}`}>{row.city}</td>
-                  <td className={`px-4 py-2.5 ${isSample ? "italic text-navy-400" : "text-navy-700"}`}>
-                    {row.mobile ?? (
-                      <span className="rounded-full bg-navy-50 px-2 py-0.5 text-xs italic text-navy-400" title="This member keeps their mobile number private">
-                        Hidden
-                      </span>
-                    )}
-                  </td>
+                  <td className={`px-4 py-2.5 ${isSample ? "italic text-navy-400" : "text-navy-700"}`}>{row.mobile}</td>
                 </tr>
               );
             })}

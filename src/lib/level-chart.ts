@@ -1,22 +1,12 @@
 import { prisma } from "@/lib/prisma";
-import { getMainAccountBonusPointsByUser, getTotalBonusPointsByUser } from "@/lib/points/total-bonus";
 
 export type LevelChartRow = {
   level: number;
-  userId: string;
   memberId: string;
   name: string;
-  /** null when the member hides their photo from others' Level Charts (a generic avatar is shown). */
   photoUrl: string | null;
   city: string | null;
-  /** null when the member hides their mobile number from others' Level Charts. */
-  mobile: string | null;
-  /** Approved silver points (same total as the member's dashboard card). */
-  silverPoints: number;
-  /** Approved bonus points earned by the main account (not re-entry positions). */
-  bonusPoints: number;
-  /** Bonus points summed across the member's main account and all re-entry positions (see getTotalBonusPointsByUser). */
-  totalBonusPoints: number;
+  mobile: string;
 };
 
 type ChainUser = {
@@ -25,54 +15,24 @@ type ChainUser = {
   name: string;
   photoUrl: string | null;
   mobile: string;
-  profile: { city: string | null; showPhotoInLevelChart: boolean; showMobileInLevelChart: boolean } | null;
+  profile: { city: string | null } | null;
   treePlacement: { parentId: string | null } | null;
 };
 
 const CHAIN_INCLUDE = {
-  profile: { select: { city: true, showPhotoInLevelChart: true, showMobileInLevelChart: true } },
+  profile: { select: { city: true } },
   treePlacement: { select: { parentId: true } },
 } as const;
 
-/**
- * `isViewer` is the row of the member looking at the chart: they always see their
- * own photo and mobile. Every other row follows that member's Level Chart privacy
- * settings (My Profile → Setting), which default to shown.
- */
-function toRow(user: ChainUser, level: number, isViewer = false): LevelChartRow {
-  const showPhoto = isViewer || user.profile?.showPhotoInLevelChart !== false;
-  const showMobile = isViewer || user.profile?.showMobileInLevelChart !== false;
+function toRow(user: ChainUser, level: number): LevelChartRow {
   return {
     level,
-    userId: user.id,
     memberId: user.memberId,
     name: user.name,
-    photoUrl: showPhoto ? user.photoUrl : null,
+    photoUrl: user.photoUrl,
     city: user.profile?.city ?? null,
-    mobile: showMobile ? user.mobile : null,
-    silverPoints: 0,
-    bonusPoints: 0,
-    totalBonusPoints: 0,
+    mobile: user.mobile,
   };
-}
-
-/** Fills in each row's approved silver, bonus and total bonus points (a few queries for the whole chain). */
-async function attachPoints(chain: (LevelChartRow | null)[]): Promise<void> {
-  const userIds = chain.flatMap((r) => (r ? [r.userId] : []));
-  if (userIds.length === 0) return;
-  const where = { userId: { in: userIds }, status: "APPROVED" as const };
-  const [silver, bonusBy, totalBonusBy] = await Promise.all([
-    prisma.silverPointLedger.groupBy({ by: ["userId"], where, _sum: { points: true } }),
-    getMainAccountBonusPointsByUser(userIds),
-    getTotalBonusPointsByUser(userIds),
-  ]);
-  const silverBy = new Map(silver.map((s) => [s.userId, s._sum.points ?? 0]));
-  for (const row of chain) {
-    if (!row) continue;
-    row.silverPoints = silverBy.get(row.userId) ?? 0;
-    row.bonusPoints = bonusBy.get(row.userId) ?? 0;
-    row.totalBonusPoints = totalBonusBy.get(row.userId) ?? 0;
-  }
 }
 
 /**
@@ -93,9 +53,7 @@ export async function getApplicationLevelChart(subjectUserId: string): Promise<(
   });
   if (!subject) return chain;
 
-  // The chart is only ever shown to its subject (dashboard Level Chart, and the
-  // member's own registration order), so level 9 is the viewer's own row.
-  chain[8] = toRow(subject, 9, true);
+  chain[8] = toRow(subject, 9);
 
   let current: ChainUser = subject;
   let isFirstHop = true;
@@ -132,6 +90,5 @@ export async function getApplicationLevelChart(subjectUserId: string): Promise<(
     current = next;
   }
 
-  await attachPoints(chain);
   return chain;
 }

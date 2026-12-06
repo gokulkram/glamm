@@ -1,12 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { grantBloodDonationBonusPoints } from "@/lib/points/bonus-rules";
-import { notifySafely } from "@/lib/notifications";
 
-async function nameOf(userId: string) {
-  return (await prisma.user.findUnique({ where: { id: userId }, select: { name: true } }))?.name ?? "A member";
-}
-
-export { BLOOD_GROUPS, type BloodGroup } from "@/lib/blood-groups";
+export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 
 export type DonorResult = {
   userId: string;
@@ -113,14 +109,7 @@ export async function respondToBloodRequest(donorId: string, requestId: string) 
   });
   if (existing) throw new Error("You've already offered to help with this request.");
 
-  const created = await prisma.bloodDonationResponse.create({ data: { requestId, donorId, status: "OFFERED" } });
-  await notifySafely(
-    request.requesterId,
-    "Blood donor offered help",
-    `${await nameOf(donorId)} offered to donate ${request.bloodGroup} blood for your request.`,
-    "/dashboard/blood-bank/my-requests",
-  );
-  return created;
+  return prisma.bloodDonationResponse.create({ data: { requestId, donorId, status: "OFFERED" } });
 }
 
 async function requireOwnResponse(requesterId: string, responseId: string) {
@@ -140,12 +129,6 @@ export async function acceptDonorResponse(requesterId: string, responseId: strin
     where: { id: response.id },
     data: { status: "ACCEPTED", respondedAt: new Date() },
   });
-  await notifySafely(
-    response.donorId,
-    "Blood donation offer accepted",
-    `${await nameOf(requesterId)} accepted your offer to donate ${response.request.bloodGroup} blood. Please get in touch.`,
-    `/dashboard/chat?with=${requesterId}`,
-  );
 }
 
 /** Marks the donation complete and grants the donor's Bonus Points (reward-rule gated). */
@@ -161,10 +144,4 @@ export async function markDonationCompleted(requesterId: string, responseId: str
   ]);
 
   await grantBloodDonationBonusPoints(response.donorId, response.id);
-  await notifySafely(
-    response.donorId,
-    "Thank you for donating blood",
-    `${await nameOf(requesterId)} marked your blood donation as completed. Thank you for helping save a life!`,
-    "/dashboard/blood-bank",
-  );
 }

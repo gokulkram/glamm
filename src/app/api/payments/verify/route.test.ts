@@ -41,7 +41,6 @@ describe("POST /api/payments/verify", () => {
     const emailFilter = { contains: "dph-vitest-verify" };
     await prisma.invoice.deleteMany({ where: { order: { user: { email: emailFilter } } } });
     await prisma.payment.deleteMany({ where: { order: { user: { email: emailFilter } } } });
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: emailFilter } } });
     await prisma.order.deleteMany({ where: { user: { email: emailFilter } } });
     await prisma.registration.deleteMany({ where: { user: { email: emailFilter } } });
     await prisma.user.deleteMany({ where: { email: emailFilter } });
@@ -123,7 +122,6 @@ describe("POST /api/payments/verify", () => {
   afterAll(async () => {
     await prisma.invoice.deleteMany({ where: { order: { user: { email: { contains: "dph-vitest-verify" } } } } });
     await prisma.payment.deleteMany({ where: { order: { user: { email: { contains: "dph-vitest-verify" } } } } });
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: { contains: "dph-vitest-verify" } } } });
     await prisma.order.deleteMany({ where: { user: { email: { contains: "dph-vitest-verify" } } } });
     await prisma.registration.deleteMany({ where: { user: { email: { contains: "dph-vitest-verify" } } } });
     await prisma.user.deleteMany({ where: { email: { contains: "dph-vitest-verify" } } });

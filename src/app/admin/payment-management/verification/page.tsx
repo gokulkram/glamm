@@ -49,15 +49,14 @@ export default async function PaymentVerificationPage() {
       </p>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-navy-100">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-2 font-medium">Order</th>
               <th className="px-4 py-2 font-medium">Member</th>
               <th className="px-4 py-2 font-medium">Amount</th>
               <th className="px-4 py-2 font-medium">Verification</th>
-              <th className="px-4 py-2 font-medium">Bonus mobile</th>
+              <th className="px-4 py-2 font-medium">Self-reported mobile</th>
               <th className="px-4 py-2 font-medium">Date</th>
               <th className="px-4 py-2 font-medium" />
             </tr>
@@ -87,15 +86,7 @@ export default async function PaymentVerificationPage() {
                       {info.label}
                     </span>
                   </td>
-                  <td className="px-4 py-2 font-mono text-xs text-navy-700">
-                    {p.selfReportedMobile ?? p.order.bonusMobile ?? "—"}
-                    {p.order.bonusMobile && p.selfReportedMobile && p.selfReportedMobile !== p.order.bonusMobile && (
-                      <span className="block text-[10px] text-navy-400">order form: {p.order.bonusMobile}</span>
-                    )}
-                    {p.order.purpose === "REGISTRATION_RE" && p.order.bonusMobile && (
-                      <span className="block font-sans text-[10px] text-indigo-600">Re-registration</span>
-                    )}
-                  </td>
+                  <td className="px-4 py-2 font-mono text-xs text-navy-700">{p.selfReportedMobile ?? "—"}</td>
                   <td className="px-4 py-2 text-navy-700">{p.createdAt.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-2 text-right">
                     {isSelfReported &&
@@ -116,8 +107,7 @@ export default async function PaymentVerificationPage() {
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </div>
   );

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { JUST_LOGGED_IN_KEY } from "@/components/admin/admin-login-notice";
 
 export function LoginForm({
   callbackUrl,
@@ -38,12 +37,6 @@ export function LoginForm({
       return;
     }
 
-    // Lets the admin panel show its "needs your attention" pop-up once after login.
-    try {
-      sessionStorage.setItem(JUST_LOGGED_IN_KEY, "1");
-    } catch {
-      // Storage blocked — the pop-up just won't show.
-    }
     router.push(callbackUrl);
     router.refresh();
   }

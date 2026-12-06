@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { readPrivateFile } from "@/lib/storage";
+import { readPrivateFileStream } from "@/lib/storage";
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -16,8 +16,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   }
 
-  const buffer = await readPrivateFile(doc.storageKey);
-  return new NextResponse(buffer, {
+  const stream = await readPrivateFileStream(doc.storageKey);
+  if (!stream) return NextResponse.json({ error: "File not found." }, { status: 404 });
+  return new NextResponse(stream, {
     headers: {
       "Content-Disposition": `attachment; filename="${doc.originalFileName}"`,
       "Content-Type": "application/octet-stream",

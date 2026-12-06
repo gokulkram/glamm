@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { canPayOrder } from "@/lib/payments/can-pay";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -15,9 +14,9 @@ export async function POST(request: NextRequest) {
   }
 
   const payment = await prisma.payment.findFirst({
-    where: { gatewayOrderId: razorpayOrderId },
+    where: { gatewayOrderId: razorpayOrderId, order: { userId: session.user.id } },
   });
-  if (!payment || !(await canPayOrder(payment.orderId, session.user.id))) return NextResponse.json({ ok: true });
+  if (!payment) return NextResponse.json({ ok: true });
 
   await prisma.payment.updateMany({
     where: { id: payment.id, status: { notIn: ["PAID", "REFUNDED"] } },

@@ -1,13 +1,6 @@
 import { z } from "zod";
 
-/** Names are saved in CAPITAL letters on every registration form (see UppercaseNameInput). */
-export const capitalName = z
-  .string()
-  .trim()
-  .min(2, "Enter the full name.")
-  .max(100)
-  .transform((v) => v.toUpperCase());
-const name = capitalName;
+const name = z.string().trim().min(2, "Enter the full name.").max(100);
 const email = z.string().trim().toLowerCase().email("Enter a valid email address.");
 const mobile = z
   .string()
@@ -34,17 +27,6 @@ const city = z
   .optional()
   .or(z.literal(""))
   .transform((v) => (v ? v : null));
-const bloodGroup = z
-  .string()
-  .optional()
-  .or(z.literal(""))
-  .transform((v) => (v ? v : null));
-// Submitted via two radio buttons (always one checked), not a checkbox —
-// so this is always "on" or "off", never absent.
-const availableToDonateBlood = z
-  .string()
-  .optional()
-  .transform((v) => v === "on" || v === "true");
 // Absent entirely (field not submitted at all) -> false. Browsers never
 // submit an unchecked checkbox, so this is correct only when the checkbox
 // itself defaults to unchecked (e.g. showPhotoToOthers).
@@ -70,8 +52,6 @@ export const directEntrySchema = z
     dateOfBirth,
     gender,
     city,
-    bloodGroup,
-    availableToDonateBlood,
     showPhotoToOthers: checkboxDefaultFalse,
     showOnlineStatus: checkboxDefaultTrue,
     chatReachability,
@@ -82,10 +62,6 @@ export const directEntrySchema = z
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match.",
     path: ["confirmPassword"],
-  })
-  .refine((data) => !data.availableToDonateBlood || !!data.bloodGroup, {
-    message: "Select your blood group to register as a blood donor.",
-    path: ["bloodGroup"],
   });
 
 export const referralEntrySchema = directEntrySchema.and(

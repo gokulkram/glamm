@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getRazorpayClient, isRazorpayConfigured, toPaise } from "@/lib/razorpay";
-import { canPayOrder } from "@/lib/payments/can-pay";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -27,7 +26,7 @@ export async function POST(request: NextRequest) {
   }
 
   const order = await prisma.order.findUnique({ where: { id: orderId } });
-  if (!order || !(await canPayOrder(order.id, session.user.id))) {
+  if (!order || order.userId !== session.user.id) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
   if (order.status === "PAID" || order.status === "REFUNDED") {

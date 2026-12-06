@@ -25,18 +25,14 @@ describe("registration actions create correct tree placements end-to-end", () =>
   async function cleanup() {
     const usersWithPhotos = await prisma.user.findMany({
       where: { email: { contains: EMAIL_FILTER } },
-      select: { photoUrl: true, pendingPhotoUrl: true },
+      select: { photoUrl: true },
     });
-    for (const u of usersWithPhotos) {
-      await deleteMemberPhoto(u.photoUrl);
-      await deleteMemberPhoto(u.pendingPhotoUrl);
-    }
+    for (const u of usersWithPhotos) await deleteMemberPhoto(u.photoUrl);
 
     await prisma.order.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.registration.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.silverPointLedger.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.goldenPointLedger.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.treePlacement.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.referralRelationship.deleteMany({
       where: { referee: { email: { contains: EMAIL_FILTER } } },
@@ -77,12 +73,9 @@ describe("registration actions create correct tree placements end-to-end", () =>
     expect(user.treePlacement?.parentId).toBeNull();
     expect(user.treePlacement?.level).toBe(0);
 
-    // The uploaded photo was saved to disk but waits for admin approval; until
-    // then everyone sees a generic placeholder.
-    expect(user.photoUrl).toMatch(/^\/avatars\//);
-    expect(user.pendingPhotoUrl).toMatch(/^\/member-photos\//);
-    expect(user.photoSubmittedAt).toBeInstanceOf(Date);
-    const savedPath = path.resolve(process.cwd(), "public", user.pendingPhotoUrl!.replace(/^\//, ""));
+    // The uploaded photo was actually saved to disk, not just recorded in the DB.
+    expect(user.photoUrl).toMatch(/^\/member-photos\//);
+    const savedPath = path.resolve(process.cwd(), "public", user.photoUrl!.replace(/^\//, ""));
     await expect(access(savedPath)).resolves.toBeUndefined();
 
     // Activate so this user can sponsor a referral in the next test.
@@ -196,33 +189,6 @@ describe("registration actions create correct tree placements end-to-end", () =>
     expect(user.profile?.dateOfBirth?.toISOString().slice(0, 10)).toBe("1995-03-14");
     expect(user.profile?.gender).toBe("Female");
     expect(user.profile?.city).toBe("Chennai");
-  });
-
-  it("never takes nominee details at registration — they're added later from My Profile", async () => {
-    try {
-      await registerDirectEntry(
-        initialActionState,
-        fd({
-          name: "Nominee Ignored",
-          email: `${EMAIL_FILTER}-nominee@example.com`,
-          mobile: "9655555591",
-          nomineeName: "Lakshmi Devi",
-          nomineeRelationship: "Mother",
-          password: "Password123",
-          confirmPassword: "Password123",
-          consent: "on",
-        }),
-      );
-    } catch {
-      // redirect() throws by design
-    }
-
-    const user = await prisma.user.findUniqueOrThrow({
-      where: { email: `${EMAIL_FILTER}-nominee@example.com` },
-      include: { profile: true },
-    });
-    expect(user.profile?.nomineeName).toBeNull();
-    expect(user.profile?.nomineeRelationship).toBeNull();
   });
 
   it("leaves date of birth, gender, and city null when not provided (all optional)", async () => {

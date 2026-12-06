@@ -3,32 +3,19 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { Users } from "lucide-react";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getFriendLists } from "@/lib/friend-lists";
-import { getChatContacts } from "@/lib/chat";
 import { FriendsSubNav } from "@/components/chat/friends-sub-nav";
 import { CreateFriendListForm, DeleteFriendListButton } from "@/components/chat/friend-list-manager";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
 
 export default async function FriendListsPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/dashboard/friends/lists");
   if (session.user.role !== "MEMBER") redirect("/dashboard");
 
-  const [lists, contacts, placement] = await Promise.all([
-    getFriendLists(session.user.id),
-    getChatContacts(session.user.id),
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-  ]);
+  const lists = await getFriendLists(session.user.id);
 
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember
-      level={placement?.level ?? null}
-      teamContacts={contacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold text-navy-900">Friends</h1>
       <p className="mt-1 text-sm text-navy-600">Organize your friends into your own named lists.</p>
 
@@ -62,6 +49,6 @@ export default async function FriendListsPage() {
           ))}
         </div>
       )}
-    </MemberPageShell>
+    </div>
   );
 }

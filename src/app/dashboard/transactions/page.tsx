@@ -42,8 +42,7 @@ export default async function MyTransactionsPage() {
       <p className="mt-1 text-sm text-navy-600">Every order you&apos;ve placed — registration and product purchases.</p>
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-premium">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-3 font-medium">Order</th>
@@ -79,8 +78,7 @@ export default async function MyTransactionsPage() {
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </MemberPageShell>
   );

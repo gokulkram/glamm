@@ -41,8 +41,7 @@ export default async function PaymentsPage() {
       </div>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-premium">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-3 font-medium">Transaction ID</th>
@@ -68,8 +67,7 @@ export default async function PaymentsPage() {
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </MemberPageShell>
   );

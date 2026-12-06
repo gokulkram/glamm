@@ -35,7 +35,7 @@ export function FriendsSubNav() {
   }, []);
 
   return (
-    <div className="flex gap-1.5 overflow-x-auto pb-1">
+    <div className="flex gap-1 overflow-x-auto border-b border-navy-100">
       {TABS.map((tab) => {
         const active = tab.href === "/dashboard/friends" ? pathname === tab.href : pathname?.startsWith(tab.href);
         const isRequestsTab = tab.href === "/dashboard/friends/requests";
@@ -43,10 +43,8 @@ export function FriendsSubNav() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-              active
-                ? "border-transparent bg-gradient-to-r from-navy-900 to-indigo-800 text-white shadow-sm"
-                : "border-navy-200 bg-navy-50 text-navy-700 hover:bg-navy-100 hover:text-navy-900"
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
+              active ? "border-navy-900 text-navy-900" : "border-transparent text-navy-500 hover:text-navy-800"
             }`}
           >
             {tab.label}

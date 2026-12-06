@@ -27,10 +27,7 @@ export function ChatGallerySidebar({ contacts: initialContacts }: { contacts: Ch
   return (
     <div className="rounded-xl border border-navy-100 bg-white p-4 shadow-sm lg:self-start">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-navy-900">
-          Chat Gallery
-          {contacts.length > 0 && <span className="ml-1.5 text-xs font-normal text-navy-400">{contacts.length}</span>}
-        </h2>
+        <h2 className="text-sm font-semibold text-navy-900">Chat Gallery</h2>
         {pendingRequestCount > 0 && (
           <Link
             href="/dashboard/chat"
@@ -40,6 +37,10 @@ export function ChatGallerySidebar({ contacts: initialContacts }: { contacts: Ch
           </Link>
         )}
       </div>
+      <p className="mt-1 text-xs text-navy-500">
+        Your downline, sponsor, and anyone company-wide who allows chat. Green dot means online. Not
+        friends yet? Clicking sends a friend request first — you can only chat once they accept.
+      </p>
       {contacts.length === 0 ? (
         <p className="mt-3 text-sm text-navy-500">
           No contacts yet.{" "}
@@ -49,10 +50,8 @@ export function ChatGallerySidebar({ contacts: initialContacts }: { contacts: Ch
           .
         </p>
       ) : (
-        // Every contact, in a vertically scrolling area about four rows tall.
-        <div className="-mr-2 mt-3 max-h-[26rem] overflow-y-auto overscroll-contain pr-2 [scrollbar-color:theme(colors.navy.300)_transparent] [scrollbar-width:thin]">
-        <div className="grid grid-cols-3 gap-2 pb-1 pt-1">
-          {contacts.map((contact) => {
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {contacts.slice(0, 12).map((contact) => {
             const avatar = (
               <div className="relative">
                 <div
@@ -61,7 +60,7 @@ export function ChatGallerySidebar({ contacts: initialContacts }: { contacts: Ch
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={contact.photoUrl ?? DEFAULT_AVATAR} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={contact.photoUrl ?? DEFAULT_AVATAR} alt="" className="h-full w-full object-cover" />
                 </div>
                 {contact.isOnline && (
                   <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500" />
@@ -146,7 +145,6 @@ export function ChatGallerySidebar({ contacts: initialContacts }: { contacts: Ch
               </button>
             );
           })}
-        </div>
         </div>
       )}
       <Link

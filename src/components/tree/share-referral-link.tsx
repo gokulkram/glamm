@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Mail, Facebook, Send, Instagram, Link2, Check, Paperclip } from "lucide-react";
+import { useState } from "react";
+import { Mail, Facebook, Send, Instagram, Link2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getActiveReferralAttachmentsAction } from "@/app/actions/referral-attachments";
-
-type Attachment = { id: string; title: string; fileUrl: string; fileName: string };
 
 // Simple inline WhatsApp glyph — lucide-react doesn't ship a WhatsApp icon.
 function WhatsAppIcon({ size = 16 }: { size?: number }) {
@@ -18,29 +15,8 @@ function WhatsAppIcon({ size = 16 }: { size?: number }) {
 
 export function ShareReferralLink({ link }: { link: string }) {
   const [copied, setCopied] = useState(false);
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const pdfUrl = `${origin}/documents/business-plan.pdf`;
-  const selected = attachments.filter((a) => selectedIds.has(a.id));
-  const message = [
-    `Join Digital Product Hub with my referral link: ${link}`,
-    `See our business plan: ${pdfUrl}`,
-    ...selected.map((a) => `${a.title}: ${origin}${a.fileUrl}`),
-  ].join("\n");
-
-  useEffect(() => {
-    getActiveReferralAttachmentsAction().then(setAttachments).catch(() => {});
-  }, []);
-
-  function toggleAttachment(id: string) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  const pdfUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/documents/business-plan.pdf`;
+  const message = `Join Digital Product Hub with my referral link: ${link}\nSee our business plan: ${pdfUrl}`;
 
   async function handleCopy() {
     try {
@@ -66,22 +42,6 @@ export function ShareReferralLink({ link }: { link: string }) {
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-navy-200 bg-navy-50 p-3">
         <span className="break-all font-mono text-xs text-navy-700">{link}</span>
       </div>
-
-      {attachments.length > 0 && (
-        <div className="rounded-lg border border-navy-100 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy-500">Attach documents (optional)</p>
-          <div className="mt-2 space-y-1.5">
-            {attachments.map((a) => (
-              <label key={a.id} className="flex cursor-pointer items-center gap-2 text-sm text-navy-700">
-                <input type="checkbox" checked={selectedIds.has(a.id)} onChange={() => toggleAttachment(a.id)} />
-                <Paperclip size={13} className="shrink-0 text-navy-400" />
-                <span className="truncate">{a.title}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={handleCopy} className="gap-1.5">
           {copied ? <Check size={16} /> : <Link2 size={16} />}

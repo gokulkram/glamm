@@ -21,8 +21,8 @@ export default async function PayoutReportsPage() {
 
   const [paidTotal, pendingTotal, approvedTotal, rejectedCount, paidRequests] = await Promise.all([
     prisma.withdrawalRequest.aggregate({ where: { status: "PAID" }, _sum: { amountInr: true }, _count: { _all: true } }),
-    prisma.withdrawalRequest.aggregate({ where: { status: { in: ["PENDING", "UNDER_REVIEW"] } }, _sum: { amountInr: true } }),
-    prisma.withdrawalRequest.aggregate({ where: { status: { in: ["APPROVED", "PROCESSING"] } }, _sum: { amountInr: true } }),
+    prisma.withdrawalRequest.aggregate({ where: { status: "PENDING" }, _sum: { amountInr: true } }),
+    prisma.withdrawalRequest.aggregate({ where: { status: "APPROVED" }, _sum: { amountInr: true } }),
     prisma.withdrawalRequest.count({ where: { status: "REJECTED" } }),
     prisma.withdrawalRequest.findMany({ where: { status: "PAID", paidAt: { gte: since } }, select: { paidAt: true, amountInr: true } }),
   ]);
@@ -60,11 +60,11 @@ export default async function PayoutReportsPage() {
           <p className="mt-1 text-xs text-navy-500">{paidTotal._count._all} payment(s)</p>
         </div>
         <div className="rounded-xl border border-navy-100 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Pending + under review</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Pending (requested)</p>
           <p className="mt-1 text-2xl font-semibold text-navy-900">₹{Number(pendingTotal._sum.amountInr ?? 0).toLocaleString("en-IN")}</p>
         </div>
         <div className="rounded-xl border border-navy-100 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Approved + processing</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Approved (awaiting payment)</p>
           <p className="mt-1 text-2xl font-semibold text-navy-900">₹{Number(approvedTotal._sum.amountInr ?? 0).toLocaleString("en-IN")}</p>
         </div>
         <div className="rounded-xl border border-navy-100 bg-white p-5 shadow-sm">
@@ -76,8 +76,7 @@ export default async function PayoutReportsPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-navy-900">Monthly payouts (last {MONTHS} months)</h2>
         <div className="mt-3 overflow-hidden rounded-xl border border-navy-100">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <table className="w-full text-sm">
             <thead className="bg-navy-50 text-left text-navy-500">
               <tr>
                 <th className="px-4 py-2 font-medium">Month</th>
@@ -94,8 +93,7 @@ export default async function PayoutReportsPage() {
                 </tr>
               ))}
             </tbody>
-            </table>
-          </div>
+          </table>
         </div>
       </section>
     </div>

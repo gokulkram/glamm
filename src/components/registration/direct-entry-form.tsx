@@ -8,9 +8,7 @@ import { FieldError } from "@/components/registration/field-error";
 import { PhotoUploadField } from "@/components/registration/photo-upload-field";
 import { DateOfBirthField } from "@/components/registration/date-of-birth-field";
 import { GenderField } from "@/components/registration/gender-field";
-import { BloodDonationField } from "@/components/registration/blood-donation-field";
 import { DEFAULT_RESET_PASSWORD } from "@/lib/password-defaults";
-import { UppercaseNameInput } from "@/components/registration/uppercase-name-input";
 
 export function DirectEntryForm({ amountInr }: { amountInr: number }) {
   const [state, formAction, pending] = useActionState(registerDirectEntry, initialActionState);
@@ -28,29 +26,26 @@ export function DirectEntryForm({ amountInr }: { amountInr: number }) {
     <form key={formKey} action={formAction} className="space-y-4">
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-navy-800">Full name <span className="text-red-500">*</span></label>
-        <UppercaseNameInput id="name" name="name" required defaultValue={values?.name ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        <input id="name" name="name" required defaultValue={values?.name ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         <FieldError messages={fieldErrors?.name} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <GenderField defaultValue={values?.gender ?? ""} />
-        <DateOfBirthField defaultDob={values?.dateOfBirth ?? ""} />
-      </div>
+      <GenderField defaultValue={values?.gender ?? ""} />
+
+      <DateOfBirthField defaultDob={values?.dateOfBirth ?? ""} />
 
       <PhotoUploadField file={photoFile} onFileChange={setPhotoFile} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-navy-800">Email <span className="text-red-500">*</span></label>
-          <input id="email" name="email" type="email" required defaultValue={values?.email ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-          <FieldError messages={fieldErrors?.email} />
-        </div>
+      <div>
+        <label htmlFor="email" className="block text-sm font-medium text-navy-800">Email <span className="text-red-500">*</span></label>
+        <input id="email" name="email" type="email" required defaultValue={values?.email ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        <FieldError messages={fieldErrors?.email} />
+      </div>
 
-        <div>
-          <label htmlFor="city" className="block text-sm font-medium text-navy-800">City</label>
-          <input id="city" name="city" defaultValue={values?.city ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-          <FieldError messages={fieldErrors?.city} />
-        </div>
+      <div>
+        <label htmlFor="city" className="block text-sm font-medium text-navy-800">City</label>
+        <input id="city" name="city" defaultValue={values?.city ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        <FieldError messages={fieldErrors?.city} />
       </div>
 
       <div>
@@ -58,12 +53,6 @@ export function DirectEntryForm({ amountInr }: { amountInr: number }) {
         <input id="mobile" name="mobile" inputMode="numeric" placeholder="98XXXXXXXX" required defaultValue={values?.mobile ?? ""} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
         <FieldError messages={fieldErrors?.mobile} />
       </div>
-
-      <BloodDonationField
-        bloodGroupDefault={values?.bloodGroup ?? ""}
-        availableDefault={values?.availableToDonateBlood === "on"}
-        errors={fieldErrors?.bloodGroup}
-      />
 
       <div>
         <label htmlFor="password" className="block text-sm font-medium text-navy-800">Password <span className="text-red-500">*</span></label>

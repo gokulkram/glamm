@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { Users, UserPlus, UserCheck, UserX, ShieldAlert, ArrowRight, GitMerge } from "lucide-react";
+import { Users, UserPlus, UserCheck, UserX, ShieldAlert, ArrowRight } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getListA } from "@/lib/tree/matching";
 import { STAT_COLORS, type StatColor } from "@/components/ui/stat-card";
 
 export default async function MemberManagementHubPage() {
@@ -12,13 +11,12 @@ export default async function MemberManagementHubPage() {
   if (!session) redirect("/login?callbackUrl=/admin/members");
   if (session.user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
-  const [totalCount, newCount, activeCount, inactiveCount, blockedCount, listA] = await Promise.all([
+  const [totalCount, newCount, activeCount, inactiveCount, blockedCount] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { status: "PENDING" } }),
     prisma.user.count({ where: { status: "ACTIVE" } }),
     prisma.user.count({ where: { status: "INACTIVE" } }),
     prisma.user.count({ where: { status: "SUSPENDED" } }),
-    getListA(),
   ]);
 
   return (
@@ -69,15 +67,6 @@ export default async function MemberManagementHubPage() {
           description="Suspended accounts."
           count={blockedCount}
         />
-        <HubCard
-          href="/admin/members/matching"
-          icon={GitMerge}
-          color="blue"
-          title="Matching Member"
-          description="Place Direct Entry members (List A) into a List B member's vacant slot."
-          count={listA.length}
-          alert={listA.length ? `${listA.length} paid member${listA.length === 1 ? "" : "s"} waiting to be matched` : undefined}
-        />
       </div>
 
       <p className="mt-10 text-sm text-navy-600">
@@ -95,7 +84,6 @@ function HubCard({
   title,
   description,
   count,
-  alert,
 }: {
   href: string;
   icon: typeof Users;
@@ -103,24 +91,15 @@ function HubCard({
   title: string;
   description: string;
   count: number;
-  /** Needs-attention message: highlights the card and puts a red count on its icon. */
-  alert?: string;
 }) {
   const c = STAT_COLORS[color];
   return (
     <Link
       href={href}
-      className={`card-hover group flex items-start gap-3 rounded-xl border bg-white p-5 shadow-sm ${
-        alert ? "border-rose-300 ring-2 ring-rose-100 hover:border-rose-400" : "border-navy-100 hover:border-navy-200"
-      }`}
+      className="card-hover group flex items-start gap-3 rounded-xl border border-navy-100 bg-white p-5 shadow-sm hover:border-navy-200"
     >
-      <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${c.icon}`}>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${c.icon}`}>
         <Icon size={18} />
-        {alert && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-            {count > 99 ? "99+" : count}
-          </span>
-        )}
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="flex items-center gap-1 text-sm font-semibold text-navy-900">
@@ -129,7 +108,6 @@ function HubCard({
         </h3>
         <p className="mt-1 text-xs text-navy-500">{description}</p>
         <p className="mt-2 text-xl font-bold text-navy-900">{count}</p>
-        {alert && <p className="mt-1 text-xs font-semibold text-rose-600">{alert}</p>}
       </div>
     </Link>
   );

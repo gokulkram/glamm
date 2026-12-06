@@ -31,9 +31,8 @@ export function MemberPageShell({
         </p>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        {/* min-w-0: wide content (tab strips, tables) scrolls inside the column instead of stretching the page. */}
-        <div className="min-w-0">{children}</div>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_280px]">
+        <div>{children}</div>
         {isMember && <ChatGallerySidebar contacts={teamContacts} />}
       </div>
     </div>

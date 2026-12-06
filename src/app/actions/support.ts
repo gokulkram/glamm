@@ -11,9 +11,8 @@ import { sendTicketReplyEmail } from "@/lib/mailer";
 const ticketSchema = z.object({
   subject: z.string().trim().min(3).max(200),
   message: z.string().trim().min(10).max(5000),
-  type: z.enum(["COMPLAINT", "QUERY", "DISPUTE", "FEEDBACK", "OTHER"]).default("OTHER"),
+  type: z.enum(["COMPLAINT", "QUERY", "DISPUTE", "OTHER"]).default("OTHER"),
   categoryId: z.string().trim().optional().or(z.literal("")),
-  productId: z.string().trim().optional().or(z.literal("")),
 });
 
 export async function createSupportTicket(
@@ -28,19 +27,7 @@ export async function createSupportTicket(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid ticket." };
   }
 
-  const { subject, message, type, categoryId, productId } = parsed.data;
-
-  // Only accept a product the member actually owns.
-  let ownedProductId: string | null = null;
-  if (productId) {
-    const owned = await prisma.downloadEntitlement.findFirst({
-      where: { userId: session.user.id, productId },
-      select: { productId: true },
-    });
-    if (!owned) return { ok: false, error: "Choose a product you have purchased." };
-    ownedProductId = owned.productId;
-  }
-
+  const { subject, message, type, categoryId } = parsed.data;
   const ticket = await prisma.supportTicket.create({
     data: {
       userId: session.user.id,
@@ -48,7 +35,6 @@ export async function createSupportTicket(
       message,
       type,
       categoryId: categoryId || null,
-      productId: ownedProductId,
       status: "OPEN",
     },
   });
@@ -137,14 +123,7 @@ export async function setTicketStatus(
   if (!session) redirect("/login");
   if (session.user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
-  const current = await prisma.supportTicket.findUnique({ where: { id: ticketId }, select: { resolvedAt: true } });
-  if (!current) return { ok: false, error: "Ticket not found." };
-
-  const isDone = status === "RESOLVED" || status === "CLOSED";
-  await prisma.supportTicket.update({
-    where: { id: ticketId },
-    data: { status, resolvedAt: isDone ? (current.resolvedAt ?? new Date()) : null },
-  });
+  await prisma.supportTicket.update({ where: { id: ticketId }, data: { status } });
 
   await logAdminAction({
     actorId: session.user.id,

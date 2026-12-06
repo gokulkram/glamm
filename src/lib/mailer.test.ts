@@ -1,4 +1,3 @@
-import path from "node:path";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 describe("mailer", () => {
@@ -42,16 +41,5 @@ describe("mailer", () => {
     await expect(
       sendWelcomeEmail({ to: "someone@example.com", name: "Someone", memberId: "DPH000001", password: "12345678" }),
     ).resolves.toBeUndefined();
-  });
-
-  it("attaches the business plan PDF and the uploaded plan images to the welcome email", async () => {
-    const { getMarketingAttachments } = await import("@/lib/mailer");
-    const { prisma } = await import("@/lib/prisma");
-    const attachments = await getMarketingAttachments();
-    const planCount = await prisma.plan.count();
-
-    expect(attachments[0]?.filename).toBe("business-plan.pdf");
-    expect(attachments.length).toBeLessThanOrEqual(1 + planCount);
-    expect(attachments.every((a) => a.path.includes(`${path.sep}public${path.sep}`))).toBe(true);
   });
 });

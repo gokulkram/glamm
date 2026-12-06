@@ -4,7 +4,6 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateMemberDetailsAction } from "@/app/actions/admin-members";
 import { Button } from "@/components/ui/button";
-import { UppercaseNameInput } from "@/components/registration/uppercase-name-input";
 
 export function EditMemberForm({
   userId,
@@ -39,7 +38,7 @@ export function EditMemberForm({
         <label htmlFor="name" className="block text-sm font-medium text-navy-800">
           Full name
         </label>
-        <UppercaseNameInput
+        <input
           id="name"
           name="name"
           required

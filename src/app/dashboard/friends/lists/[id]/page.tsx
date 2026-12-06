@@ -3,11 +3,9 @@ import { redirect, notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { ArrowLeft } from "lucide-react";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getChatContacts } from "@/lib/chat";
 import { getFriendListWithMembers } from "@/lib/friend-lists";
 import { AddToListForm, RemoveFromListButton } from "@/components/chat/friend-list-manager";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
 
 const DEFAULT_AVATAR = "/avatars/default-avatar.svg";
 
@@ -20,22 +18,13 @@ export default async function FriendListDetailPage({ params }: { params: Promise
   const list = await getFriendListWithMembers(session.user.id, id);
   if (!list) notFound();
 
-  const [contacts, placement] = await Promise.all([
-    getChatContacts(session.user.id),
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-  ]);
+  const contacts = await getChatContacts(session.user.id);
   const friends = contacts.filter((c) => c.friendStatus === "friends");
   const memberIds = new Set(list.members.map((m) => m.userId));
   const candidates = friends.filter((f) => !memberIds.has(f.userId));
 
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember
-      level={placement?.level ?? null}
-      teamContacts={contacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <Link href="/dashboard/friends/lists" className="flex items-center gap-1.5 text-sm font-medium text-navy-600 hover:text-navy-900">
         <ArrowLeft size={14} />
         Back to lists
@@ -71,6 +60,6 @@ export default async function FriendListDetailPage({ params }: { params: Promise
           ))}
         </div>
       )}
-    </MemberPageShell>
+    </div>
   );
 }

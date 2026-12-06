@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { Activity, Receipt, Share2, Layers, Coins, Award, Gift, ArrowRight, Download } from "lucide-react";
-import { downloadStepHref, getPendingDownloads } from "@/lib/pending-downloads";
+import { IdCard, Activity, Receipt, Share2, Layers, Coins, Award, ArrowRight } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getChatContacts } from "@/lib/chat";
 import { getMemberSummary } from "@/lib/member-summary";
 import { ChatGallerySidebar } from "@/components/dashboard/chat-gallery-sidebar";
 import { JourneyCountdown } from "@/components/dashboard/journey-countdown";
-import { getJourneyResult, JOURNEY_DAYS, inr } from "@/lib/benefit-achiever";
 import { MemberStatCard } from "@/components/dashboard/member-stat-card";
 import { MemberSummaryCard } from "@/components/dashboard/member-summary-card";
 import { LegFormCard, type LegSlot } from "@/components/tree/leg-form-card";
@@ -25,7 +23,7 @@ export default async function DashboardPage() {
   const { user } = session;
   const isMember = user.role === "MEMBER";
 
-  const [paidOrderCount, teamContacts, selfSummary, placementWithChildren, referral, selfUser, pendingDownloads, liveUser] =
+  const [paidOrderCount, teamContacts, selfSummary, placementWithChildren, referral, selfUser] =
     await Promise.all([
       prisma.order.count({ where: { userId: user.id, status: "PAID" } }),
       isMember ? getChatContacts(user.id) : [],
@@ -43,15 +41,9 @@ export default async function DashboardPage() {
           })
         : null,
       isMember ? prisma.user.findUnique({ where: { id: user.id }, select: { createdAt: true } }) : null,
-      getPendingDownloads(user.id),
-      // The session keeps the status from login time; read it fresh so it shows ACTIVE right after paying.
-      prisma.user.findUnique({ where: { id: user.id }, select: { status: true } }),
     ]);
-  const accountStatus = liveUser?.status ?? user.status;
 
   const referrerSummary = referral ? await getMemberSummary(referral.referrerId, false) : null;
-  // Header box: points earned within the 50 days (locked once they're over). The stat cards stay all-time.
-  const journey = isMember ? await getJourneyResult(user.id) : null;
 
   const directReferralCount = placementWithChildren?.children.length ?? 0;
   const silverBalance = selfSummary?.stats.silverPoints ?? 0;
@@ -85,57 +77,19 @@ export default async function DashboardPage() {
           </p>
         </div>
         {isMember && selfUser && (
-          <JourneyCountdown
-            registeredAt={selfUser.createdAt.toISOString()}
-            journeyDays={JOURNEY_DAYS}
-            silver={journey?.silver ?? 0}
-            bonus={journey?.bonus ?? 0}
-            prize={journey?.prize ? `${journey.prize.prize} (${inr(journey.prize.valueInr)})` : null}
-          />
+          <JourneyCountdown registeredAt={selfUser.createdAt.toISOString()} journeyDays={50} />
         )}
       </div>
-
-      {pendingDownloads.length > 0 && (
-        <div className="mt-6 space-y-2">
-          {pendingDownloads.map((d) => (
-            <div
-              key={d.orderId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 shadow-sm"
-            >
-              <div className="flex items-center gap-3">
-                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                  <Download size={18} />
-                  <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-rose-500 ring-2 ring-amber-50" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-amber-950">Pending download</p>
-                  <p className="text-xs text-amber-900">
-                    {d.productName
-                      ? `${d.productName} is ready — you haven't downloaded it yet.`
-                      : "Your free product from your registration is waiting — choose and download it."}{" "}
-                    <span className="text-amber-700">Order {d.orderNumber}</span>
-                  </p>
-                </div>
-              </div>
-              <Link
-                href={downloadStepHref(d.orderId)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-navy-800"
-              >
-                <Download size={15} /> Download now
-              </Link>
-            </div>
-          ))}
-        </div>
-      )}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_280px]">
         <div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MemberStatCard icon={IdCard} label="Member ID" value={user.memberId} color="blue" />
             <MemberStatCard
               icon={Activity}
               label="Account status"
-              value={accountStatus.charAt(0) + accountStatus.slice(1).toLowerCase()}
-              caption={accountStatus === "ACTIVE" ? "Good Standing" : "Needs attention"}
+              value={user.status}
+              caption={user.status === "ACTIVE" ? "Good Standing" : "Needs attention"}
               color="green"
             />
             <MemberStatCard icon={Receipt} label="Total paid orders" value={String(paidOrderCount)} caption="Completed" color="amber" />
@@ -167,36 +121,35 @@ export default async function DashboardPage() {
                 />
                 <MemberStatCard icon={Coins} label="Golden Points" value={String(goldenBalance)} caption="Available" color="purple" href="/dashboard/points" />
                 <MemberStatCard icon={Award} label="Bonus Points" value={String(bonusBalance)} caption="Available" color="pink" href="/dashboard/points" />
-                <MemberStatCard icon={Gift} label="Total Bonus Points" value={String(selfSummary?.stats.totalBonusPoints ?? 0)} caption="All-time earned" color="pink" href="/dashboard/points" />
               </>
             )}
           </div>
 
           {isMember && (
             <div className="mt-8 flex flex-wrap gap-2">
-              <Link href="/dashboard/points" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
+              <Link href="/dashboard/points" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
                 Points History
               </Link>
-              <Link href="/dashboard/referrals" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
-                My Referral Links
+              <Link href="/dashboard/referrals" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
+                My referral links
               </Link>
-              <Link href="/dashboard/register/member-created" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
-                Register a Customer
+              <Link href="/dashboard/register/member-created" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
+                Register a customer
               </Link>
-              <Link href="/dashboard/register/re-registration" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
-                Re-Registration
+              <Link href="/dashboard/register/re-registration" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
+                Re-registration
               </Link>
-              <Link href="/dashboard/my-registration" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
+              <Link href="/dashboard/my-registration" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
                 My Registration
               </Link>
-              <Link href="/dashboard/my-downloads" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
+              <Link href="/dashboard/my-downloads" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
                 My Downloads
               </Link>
-              <Link href="/dashboard/achievements" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
+              <Link href="/dashboard/achievements" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
                 Achievements
               </Link>
-              <Link href="/dashboard/recent-orders" className="rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-medium text-black hover:bg-slate-300">
-                Recent Orders
+              <Link href="/dashboard/recent-orders" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
+                Recent orders
               </Link>
             </div>
           )}
@@ -218,7 +171,7 @@ export default async function DashboardPage() {
                 </div>
 
                 <p className="mt-6 text-xs font-bold uppercase tracking-wide text-indigo-600">Your 3 referral links</p>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="mt-3 grid grid-cols-3 gap-3">
                   {legSlots.map((slot) => (
                     <LegFormCard
                       key={slot.position}

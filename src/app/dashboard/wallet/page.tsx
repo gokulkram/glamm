@@ -1,71 +1,65 @@
 import Link from "next/link";
-import { Wallet as WalletIcon, CheckCircle2, Hourglass, Lock, ArrowRight } from "lucide-react";
-import { getWalletBalances, getWalletTransactions, inr } from "@/lib/wallet";
-import { WalletPage, requireWalletUser } from "@/components/wallet/wallet-page";
-import { WalletTable, StatusBadge, fmtDate } from "@/components/wallet/wallet-table";
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { Wallet as WalletIcon, Download, Upload, Hourglass } from "lucide-react";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { getChatContacts } from "@/lib/chat";
+import { getWalletSummary } from "@/lib/wallet";
+import { MemberPageShell } from "@/components/dashboard/member-page-shell";
+import { BackToDashboardLink } from "@/components/dashboard/back-to-dashboard-link";
+import { StatCard } from "@/components/ui/stat-card";
 
-export const dynamic = "force-dynamic";
+export default async function WalletPage() {
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/login?callbackUrl=/dashboard/wallet");
+  if (session.user.role === "SUPER_ADMIN") redirect("/admin");
 
-export default async function WalletOverviewPage() {
-  const user = await requireWalletUser("/dashboard/wallet");
-  const [b, transactions] = await Promise.all([getWalletBalances(user.id), getWalletTransactions(user.id)]);
+  const { user } = session;
+  const isMember = user.role === "MEMBER";
 
-  const cards = [
-    { label: "Total balance", value: b.totalBalance, icon: WalletIcon, tone: "from-navy-900 to-indigo-800 text-white", hint: "All credits minus withdrawals already paid out" },
-    { label: "Available", value: b.available, icon: CheckCircle2, tone: "bg-white text-navy-900", hint: "Total balance minus blocked amount — can be withdrawn" },
-    { label: "Pending", value: b.pending, icon: Hourglass, tone: "bg-white text-navy-900", hint: `Earned, not yet credited — ${b.goldenPoints} Golden Point(s) not yet paid out` },
-    { label: "Blocked", value: b.blocked, icon: Lock, tone: "bg-white text-navy-900", hint: "Held for withdrawal requests that are pending or approved" },
-  ];
+  const [treePlacement, teamContacts, wallet] = await Promise.all([
+    isMember ? prisma.treePlacement.findUnique({ where: { userId: user.id } }) : null,
+    isMember ? getChatContacts(user.id) : [],
+    getWalletSummary(user.id),
+  ]);
 
   return (
-    <WalletPage user={user} title="Wallet Overview" description="Your balances at a glance, worked out from every credit and withdrawal on your account.">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((c, i) => {
-          const Icon = c.icon;
-          return (
-            <div
-              key={c.label}
-              className={`rounded-2xl border border-navy-100 p-5 shadow-premium ${i === 0 ? `bg-gradient-to-br ${c.tone}` : c.tone}`}
-            >
-              <div className="flex items-center justify-between">
-                <p className={`text-xs font-semibold uppercase tracking-wide ${i === 0 ? "text-white/80" : "text-navy-500"}`}>{c.label}</p>
-                <Icon size={18} className={i === 0 ? "text-white/80" : "text-navy-400"} />
-              </div>
-              <p className="mt-2 text-2xl font-bold">{inr(c.value)}</p>
-              <p className={`mt-1 text-xs ${i === 0 ? "text-white/70" : "text-navy-500"}`}>{c.hint}</p>
-            </div>
-          );
-        })}
+    <MemberPageShell
+      name={user.name}
+      memberId={user.memberId}
+      isMember={isMember}
+      level={treePlacement?.level ?? null}
+      teamContacts={teamContacts}
+    >
+      <BackToDashboardLink />
+      <h1 className="text-2xl font-semibold text-navy-900">Wallet</h1>
+      <p className="mt-1 text-sm text-navy-600">
+        A summary of real money received and withdrawn — not a stored balance you can spend here,
+        just the running total of what&apos;s already happened.
+      </p>
+
+      <div className="mt-6 max-w-xs rounded-2xl border border-navy-100 bg-white p-6 shadow-premium">
+        <p className="text-xs font-medium uppercase tracking-wide text-navy-500">Net balance received</p>
+        <p className="mt-1 text-3xl font-bold text-navy-900">₹{wallet.netBalance.toLocaleString("en-IN")}</p>
+        <p className="mt-1 text-xs text-navy-500">Payments received minus withdrawals already paid out</p>
       </div>
 
-      <div className="mt-8 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-navy-500">Recent transactions</h2>
-        <Link href="/dashboard/wallet/transactions" className="flex items-center gap-1 text-sm font-medium text-navy-700 hover:text-navy-900">
-          View all <ArrowRight size={14} />
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <StatCard icon={Download} label="Total received" value={`₹${wallet.totalReceived.toLocaleString("en-IN")}`} color="green" />
+        <StatCard icon={Upload} label="Total withdrawn" value={`₹${wallet.totalWithdrawn.toLocaleString("en-IN")}`} color="blue" />
+        <StatCard icon={Hourglass} label="Pending + approved withdrawals" value={`₹${(wallet.pendingWithdrawalAmount + wallet.approvedWithdrawalAmount).toLocaleString("en-IN")}`} color="amber" />
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Link href="/dashboard/payments" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
+          <WalletIcon size={14} className="mr-1.5 inline" />
+          Payments received
+        </Link>
+        <Link href="/dashboard/withdrawals" className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-50">
+          Withdraw History
         </Link>
       </div>
-      <div className="mt-3">
-        <WalletTable
-          rows={transactions.slice(0, 5)}
-          rowKey={(t) => t.id}
-          empty="No wallet transactions yet."
-          columns={[
-            { header: "Date", cell: (t) => fmtDate(t.date) },
-            { header: "Type", cell: (t) => t.type },
-            {
-              header: "Amount",
-              align: "right",
-              cell: (t) => (
-                <span className={`font-semibold ${t.direction === "CREDIT" ? "text-green-700" : "text-navy-900"}`}>
-                  {t.direction === "CREDIT" ? "+" : "−"}
-                  {inr(t.amount)}
-                </span>
-              ),
-            },
-            { header: "Status", cell: (t) => <StatusBadge status={t.status} /> },
-          ]}
-        />
-      </div>
-    </WalletPage>
+    </MemberPageShell>
   );
 }

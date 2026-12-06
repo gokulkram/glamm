@@ -5,9 +5,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">
-        <div className="mx-auto w-full max-w-[1920px]">{children}</div>
-      </main>
+      <main className="flex-1">{children}</main>
       <Footer />
     </div>
   );

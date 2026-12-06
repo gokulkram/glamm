@@ -63,7 +63,7 @@ export function ProductForm({
         <FieldError messages={fieldErrors?.description} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="price" className="block text-sm font-medium text-navy-800">Price (₹)</label>
           <input id="price" name="price" type="number" step="0.01" min="0" required defaultValue={defaultValues?.price} className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />

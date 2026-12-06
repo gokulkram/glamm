@@ -15,22 +15,17 @@ import {
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { StatCard, STAT_COLORS, type StatColor } from "@/components/ui/stat-card";
-import { getSettingStrings } from "@/lib/settings";
-import { WITHDRAWAL_SETTING_KEYS } from "@/lib/withdrawals";
-import { SettingField } from "@/components/admin/setting-field";
-import { SettingsCard } from "@/components/admin/compliance-page";
 
 export default async function WithdrawalManagementPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/admin/withdrawal-management");
   if (session.user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
-  const [totalRequests, pendingCount, approvedCount, rejectedCount, s] = await Promise.all([
+  const [totalRequests, pendingCount, approvedCount, rejectedCount] = await Promise.all([
     prisma.withdrawalRequest.count(),
-    prisma.withdrawalRequest.count({ where: { status: { in: ["PENDING", "UNDER_REVIEW"] } } }),
-    prisma.withdrawalRequest.count({ where: { status: { in: ["APPROVED", "PROCESSING"] } } }),
+    prisma.withdrawalRequest.count({ where: { status: "PENDING" } }),
+    prisma.withdrawalRequest.count({ where: { status: "APPROVED" } }),
     prisma.withdrawalRequest.count({ where: { status: "REJECTED" } }),
-    getSettingStrings(WITHDRAWAL_SETTING_KEYS),
   ]);
 
   return (
@@ -57,18 +52,6 @@ export default async function WithdrawalManagementPage() {
         <HubCard href="/admin/withdrawal-management/bank-verification" icon={ShieldCheck} color="teal" title="Bank Account Verification" description="Manually verify each member's bank account on file." />
         <HubCard href="/admin/withdrawal-management/history" icon={History} color="indigo" title="Withdrawal History" description="Every paid or rejected request, newest first." />
         <HubCard href="/admin/withdrawal-management/reports" icon={BarChart3} color="pink" title="Payout Reports" description="Total paid, pending, and rejected amounts." />
-      </div>
-
-      <div className="mt-8 max-w-2xl">
-        <SettingsCard title="Withdrawal charges & TDS">
-          <SettingField settingKey="withdrawal_charge_percent" label="Withdrawal charge (% of amount)" defaultValue={s.withdrawal_charge_percent ?? ""} placeholder="e.g. 2 — leave blank for none" />
-          <SettingField settingKey="withdrawal_charge_flat_inr" label="Withdrawal charge (flat ₹ per request)" defaultValue={s.withdrawal_charge_flat_inr ?? ""} placeholder="e.g. 10 — leave blank for none" />
-          <SettingField settingKey="tds_rate_percent" label="TDS (% of amount, if applicable)" defaultValue={s.tds_rate_percent ?? ""} placeholder="e.g. 5 — leave blank for no TDS" />
-          <p className="text-xs text-navy-500">
-            Members see these on the withdrawal form: Net payable = amount − charges − TDS. The TDS rate is the same one
-            used in the members&apos; Tax / TDS wallet report.
-          </p>
-        </SettingsCard>
       </div>
     </div>
   );

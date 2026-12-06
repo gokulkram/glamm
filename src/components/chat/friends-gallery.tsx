@@ -2,14 +2,8 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { User, UserPlus, Check, X as XIcon, Clock, Search, MessageCircle, MoreVertical, UserMinus, Ban } from "lucide-react";
-import {
-  sendFriendRequestAction,
-  respondToFriendRequestAction,
-  getChatContactsAction,
-  removeFriendAction,
-  blockUserAction,
-} from "@/app/actions/chat";
+import { User, UserPlus, Check, X as XIcon, Clock, Search, MessageCircle } from "lucide-react";
+import { sendFriendRequestAction, respondToFriendRequestAction, getChatContactsAction } from "@/app/actions/chat";
 import type { ChatContact } from "@/lib/chat";
 
 const DEFAULT_AVATAR = "/avatars/default-avatar.svg";
@@ -91,36 +85,6 @@ export function FriendsGallery({
     });
   }
 
-  function handleRemove(contact: ChatContact) {
-    if (!confirm(`Remove ${contact.name} as a friend?`)) return;
-    startAction(async () => {
-      const result = await removeFriendAction(contact.userId);
-      if (result.ok) {
-        setContacts((prev) =>
-          prev.map((c) => (c.userId === contact.userId ? { ...c, friendStatus: "none", friendRequestId: null } : c)),
-        );
-      } else {
-        setError(result.error);
-      }
-    });
-  }
-
-  function handleBlock(contact: ChatContact) {
-    if (!confirm(`Block ${contact.name}? This also removes them as a friend.`)) return;
-    startAction(async () => {
-      const result = await blockUserAction(contact.userId);
-      if (result.ok) {
-        setContacts((prev) =>
-          prev.map((c) =>
-            c.userId === contact.userId ? { ...c, friendStatus: "none", friendRequestId: null, isBlockedByMe: true } : c,
-          ),
-        );
-      } else {
-        setError(result.error);
-      }
-    });
-  }
-
   return (
     <div>
       <div className="relative max-w-sm">
@@ -146,8 +110,6 @@ export function FriendsGallery({
               pending={!!pendingActionId}
               onAddFriend={() => handleAddFriend(contact)}
               onRespond={(accept) => handleRespond(contact, accept)}
-              onRemove={() => handleRemove(contact)}
-              onBlock={() => handleBlock(contact)}
             />
           ))}
         </div>
@@ -161,61 +123,16 @@ function FriendCard({
   pending,
   onAddFriend,
   onRespond,
-  onRemove,
-  onBlock,
 }: {
   contact: ChatContact;
   pending: boolean;
   onAddFriend: () => void;
   onRespond: (accept: boolean) => void;
-  onRemove: () => void;
-  onBlock: () => void;
 }) {
   const isFriend = contact.friendStatus === "friends";
-  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="card-hover relative flex flex-col items-center rounded-2xl border border-navy-100 bg-white p-4 text-center shadow-sm">
-      {isFriend && !contact.isBlockedByMe && (
-        <div className="absolute right-2 top-2">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="More options"
-            className="flex h-6 w-6 items-center justify-center rounded-full text-navy-400 hover:bg-navy-50"
-          >
-            <MoreVertical size={14} />
-          </button>
-          {menuOpen && (
-            <div className="absolute right-0 top-7 z-10 w-40 rounded-lg border border-navy-100 bg-white p-1 shadow-lg">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onRemove();
-                }}
-                disabled={pending}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-navy-700 hover:bg-navy-50 disabled:opacity-50"
-              >
-                <UserMinus size={13} />
-                Remove friend
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onBlock();
-                }}
-                disabled={pending}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
-              >
-                <Ban size={13} />
-                Block
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+    <div className="card-hover flex flex-col items-center rounded-2xl border border-navy-100 bg-white p-4 text-center shadow-sm">
       <div className="relative">
         <div
           className={`h-16 w-16 overflow-hidden rounded-full bg-navy-50 ring-2 ${

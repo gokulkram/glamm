@@ -114,32 +114,6 @@ async function main() {
   });
 
   await prisma.rewardRule.upsert({
-    where: { code: "BONUS_REGISTRATION_PAYMENT" },
-    update: {},
-    create: {
-      code: "BONUS_REGISTRATION_PAYMENT",
-      name: "Bonus Points for paying a registration order",
-      description:
-        "Draft rule: 3 Bonus Points to a member's own account once their registration order (Direct, Referral, Re-Registration, or a customer they registered) is marked PAID. Always credits the order's own owner — never a phone-number lookup. Not active.",
-      isEnabled: false,
-      config: { points: 3 },
-    },
-  });
-
-  await prisma.rewardRule.upsert({
-    where: { code: "BONUS_NINE_TIER_JOURNEY" },
-    update: {},
-    create: {
-      code: "BONUS_NINE_TIER_JOURNEY",
-      name: "Bonus Point per post, 50-day journey, 9-tier structure",
-      description:
-        "Draft rule: the Bonus Points twin of SILVER_NINE_TIER_JOURNEY, toggled independently. A 50-day journey starting from your own registration date. Every new registration ('post') within your 9-tier group structure (up to 19,683 potential slots) earns 1 Bonus Point for you, as long as it happens before your own 50-day journey ends. Not active.",
-      isEnabled: false,
-      config: { journeyDays: 50, maxTierDepth: 9, pointsPerRegistration: 1 },
-    },
-  });
-
-  await prisma.rewardRule.upsert({
     where: { code: "BONUS_BLOOD_DONATION" },
     update: {},
     create: {
@@ -147,19 +121,6 @@ async function main() {
       name: "Bonus Points for a completed blood donation",
       description:
         "Draft rule: 5 Bonus Points to a donor once the requesting member marks their blood donation as completed via Blood Bank. Not active.",
-      isEnabled: false,
-      config: { points: 5 },
-    },
-  });
-
-  await prisma.rewardRule.upsert({
-    where: { code: "BONUS_BLOOD_DONOR_OPT_IN" },
-    update: {},
-    create: {
-      code: "BONUS_BLOOD_DONOR_OPT_IN",
-      name: "Bonus Points for opting in as a blood donor",
-      description:
-        "Draft rule: one-time 5 Bonus Points the first time a member marks themselves as available to donate blood — whether at registration or later from the Blood Bank page. Not active.",
       isEnabled: false,
       config: { points: 5 },
     },
@@ -204,8 +165,14 @@ async function main() {
   // --- Quick demo login accounts -------------------------------------
   // Trivial passwords, by explicit request, purely for local demo/testing
   // convenience. These are SEPARATE from the real admin account above and
-  // must never exist in a real deployment — see README "Known limitations"
-  // for how to remove them before going live.
+  // must never exist in a real deployment — so they are only created when
+  // the database is on this machine (localhost / 127.0.0.1).
+  const dbHost = new URL(process.env.DATABASE_URL ?? "postgresql://x@unknown/x").hostname;
+  if (!["localhost", "127.0.0.1", "::1"].includes(dbHost)) {
+    console.log(`Skipping demo accounts: database host "${dbHost}" is not local.`);
+    return;
+  }
+
   console.warn(
     "\n⚠ Seeding demo accounts with weak passwords (admin/123, member/123) for local demo use only.\n" +
       "  Remove them before any real/public deployment — see README.\n",

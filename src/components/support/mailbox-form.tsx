@@ -63,7 +63,6 @@ export function MailboxForm({ categories }: { categories: { id: string; name: st
           <option value="QUERY">Query</option>
           <option value="COMPLAINT">Complaint</option>
           <option value="DISPUTE">Dispute</option>
-          <option value="FEEDBACK">Feedback</option>
           <option value="OTHER">Other</option>
         </select>
         {categories.length > 0 && (

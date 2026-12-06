@@ -66,122 +66,93 @@ enum FriendRequestStatus {
 // ---------- Core identity ----------
 
 model User {
-  id                   String        @id @default(cuid())
-  memberId             String        @unique
-  name                 String
-  email                String        @unique
-  username             String?       @unique
-  mobile               String        @unique
-  passwordHash         String
-  // The photo everyone sees — only ever an admin-approved upload, or a generic
-  // male/female/neutral placeholder (/avatars/...) while nothing is approved.
-  photoUrl             String?
-  // A newly uploaded or changed photo waiting for admin approval. Shown only to
-  // the member themself and to admins until approved, then moved to photoUrl.
-  pendingPhotoUrl      String?
-  photoSubmittedAt     DateTime?
-  photoRejectionReason String?
-  role                 Role          @default(CUSTOMER)
-  status               AccountStatus @default(PENDING)
+  id             String        @id @default(cuid())
+  memberId       String        @unique
+  name           String
+  email          String        @unique
+  username       String?       @unique
+  mobile         String        @unique
+  passwordHash   String
+  photoUrl       String?
+  role           Role          @default(CUSTOMER)
+  status         AccountStatus @default(PENDING)
   // A sub-admin has the Role.SUPER_ADMIN value and identical full access —
   // this flag is bookkeeping only (who created them, for the Admin Users
   // list), never used in an authorization check. There is no granular
   // per-page permission system yet.
-  isSubAdmin           Boolean       @default(false)
-  createdByAdminId     String?
-  createdByAdmin       User?         @relation("SubAdminCreator", fields: [createdByAdminId], references: [id])
-  consentAcceptedAt    DateTime?
-  lastActiveAt         DateTime?
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+  isSubAdmin     Boolean       @default(false)
+  createdByAdminId String?
+  createdByAdmin User?         @relation("SubAdminCreator", fields: [createdByAdminId], references: [id])
+  consentAcceptedAt DateTime?
+  lastActiveAt   DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
-  profile                    MemberProfile?
-  registrations              Registration[]          @relation("OwnRegistrations")
-  sponsoredRegistrations     Registration[]          @relation("SponsorRegistrations")
-  referralsMade              ReferralRelationship[]  @relation("Referrer")
-  referralReceived           ReferralRelationship?   @relation("Referee")
-  treePlacement              TreePlacement?
-  orders                     Order[]
-  downloadEntitlements       DownloadEntitlement[]
-  downloadLogs               DownloadLog[]
-  silverPointEntries         SilverPointLedger[]
-  goldenPointEntries         GoldenPointLedger[]
-  bonusPointEntries          BonusPointLedger[]
-  supportTickets             SupportTicket[]
-  notifications              Notification[]
-  auditLogActions            AdminAuditLog[]         @relation("Actor")
-  sentMessages               Message[]               @relation("MessageSender")
-  receivedMessages           Message[]               @relation("MessageReceiver")
-  sentFriendRequests         FriendRequest[]         @relation("FriendRequestSender")
-  receivedFriendRequests     FriendRequest[]         @relation("FriendRequestReceiver")
-  friendLists                FriendList[]            @relation("FriendListOwner")
-  friendListMemberships      FriendListMember[]      @relation("FriendListMemberUser")
-  messageReactions           MessageReaction[]
-  starredMessages            StarredMessage[]        @relation("StarredMessageOwner")
-  blockedUsers               BlockedUser[]           @relation("Blocker")
-  blockedByUsers             BlockedUser[]           @relation("Blocked")
-  archivedConversations      ArchivedConversation[]
-  cricketTeam                CricketTeam?
-  bloodRequestsMade          BloodRequest[]          @relation("BloodRequester")
-  bloodDonationResponses     BloodDonationResponse[] @relation("BloodDonorResponses")
-  paymentsReceived           MemberPayment[]         @relation("MemberPaymentRecipient")
-  paymentsRecorded           MemberPayment[]         @relation("MemberPaymentRecordedBy")
-  newsEventsCreated          NewsEvent[]             @relation("NewsEventAuthor")
-  announcementsCreated       Announcement[]          @relation("AnnouncementAuthor")
-  plansCreated               Plan[]                  @relation("PlanAuthor")
-  referralAttachmentsCreated ReferralAttachment[]    @relation("ReferralAttachmentAuthor")
-  reEntryPlacements          ReEntryPlacement[]
-  loginEvents                LoginEvent[]
-  documentsOwned             MemberDocument[]        @relation("MemberDocumentOwner")
-  documentsUploaded          MemberDocument[]        @relation("MemberDocumentUploadedBy")
-  bankAccountDetail          BankAccountDetail?
-  withdrawalRequests         WithdrawalRequest[]
-  withdrawalOtps             WithdrawalOtp[]
-  subAdminsCreated           User[]                  @relation("SubAdminCreator")
-  databaseBackupsTriggered   DatabaseBackupLog[]
-  databaseRestoresTriggered  DatabaseRestoreLog[]
-  benefitPayoutsReceived     BenefitPayout[]         @relation("BenefitPayoutRecipient")
-  benefitPayoutsRecorded     BenefitPayout[]         @relation("BenefitPayoutRecordedBy")
-  journeySnapshot            JourneySnapshot?
+  profile                 MemberProfile?
+  registrations           Registration[]           @relation("OwnRegistrations")
+  sponsoredRegistrations  Registration[]            @relation("SponsorRegistrations")
+  referralsMade           ReferralRelationship[]    @relation("Referrer")
+  referralReceived        ReferralRelationship?     @relation("Referee")
+  treePlacement           TreePlacement?
+  orders                  Order[]
+  downloadEntitlements    DownloadEntitlement[]
+  downloadLogs            DownloadLog[]
+  silverPointEntries      SilverPointLedger[]
+  goldenPointEntries      GoldenPointLedger[]
+  bonusPointEntries       BonusPointLedger[]
+  supportTickets          SupportTicket[]
+  notifications           Notification[]
+  auditLogActions         AdminAuditLog[]           @relation("Actor")
+  sentMessages            Message[]                 @relation("MessageSender")
+  receivedMessages        Message[]                 @relation("MessageReceiver")
+  sentFriendRequests      FriendRequest[]            @relation("FriendRequestSender")
+  receivedFriendRequests  FriendRequest[]            @relation("FriendRequestReceiver")
+  friendLists             FriendList[]               @relation("FriendListOwner")
+  friendListMemberships   FriendListMember[]         @relation("FriendListMemberUser")
+  cricketTeam             CricketTeam?
+  bloodRequestsMade       BloodRequest[]             @relation("BloodRequester")
+  bloodDonationResponses  BloodDonationResponse[]    @relation("BloodDonorResponses")
+  paymentsReceived        MemberPayment[]            @relation("MemberPaymentRecipient")
+  paymentsRecorded        MemberPayment[]            @relation("MemberPaymentRecordedBy")
+  newsEventsCreated       NewsEvent[]                @relation("NewsEventAuthor")
+  announcementsCreated    Announcement[]             @relation("AnnouncementAuthor")
+  plansCreated            Plan[]                     @relation("PlanAuthor")
+  reEntryPlacements       ReEntryPlacement[]
+  loginEvents             LoginEvent[]
+  documentsOwned          MemberDocument[]           @relation("MemberDocumentOwner")
+  documentsUploaded       MemberDocument[]           @relation("MemberDocumentUploadedBy")
+  bankAccountDetail       BankAccountDetail?
+  withdrawalRequests      WithdrawalRequest[]
+  subAdminsCreated        User[]                     @relation("SubAdminCreator")
+  databaseBackupsTriggered DatabaseBackupLog[]
 
   @@index([role, status])
-  @@index([photoSubmittedAt])
 }
 
 model MemberProfile {
-  id                  String  @id @default(cuid())
-  userId              String  @unique
-  user                User    @relation(fields: [userId], references: [id])
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  user                User      @relation(fields: [userId], references: [id])
   address             String?
   city                String?
   state               String?
   pincode             String?
-  preferredLanguage   String  @default("en")
-  referralCode        String  @unique
-  maxDirectPlacements Int     @default(3)
-
-  // Cover photo awaiting admin approval (same flow as User.pendingPhotoUrl).
-  pendingCoverPhotoUrl      String?
-  coverPhotoSubmittedAt     DateTime?
-  coverPhotoRejectionReason String?
+  preferredLanguage   String    @default("en")
+  referralCode        String    @unique
+  maxDirectPlacements Int       @default(3)
 
   // Personal
-  dateOfBirth   DateTime?
-  gender        String?
-  bloodGroup    String?
-  maritalStatus String?
-
-  // Nominee — collected at registration (all types), editable from My Profile.
-  nomineeName         String?
-  nomineeRelationship String?
-  nomineeDateOfBirth  DateTime?
+  dateOfBirth         DateTime?
+  gender              String?
+  bloodGroup          String?
+  maritalStatus       String?
 
   // Free-text detail sections shown on the member's profile page.
-  educationDetails String?
-  jobDetails       String?
-  hobbies          String?
-  familyDetails    String?
-  sportsDetails    String?
+  educationDetails    String?
+  jobDetails          String?
+  hobbies             String?
+  familyDetails       String?
+  sportsDetails       String?
 
   // Bank details, collected for potential future Golden Point payment
   // settlement only. No code path currently pays out against these — see
@@ -193,28 +164,16 @@ model MemberProfile {
   bankBranchName        String?
 
   // Privacy & chat preferences, set at registration and editable later.
-  showPhotoToOthers Boolean          @default(false)
-  showOnlineStatus  Boolean          @default(true)
-  // Level Chart privacy (My Profile → Setting): whether other members see this
-  // member's photo / mobile number in their Level Charts. Shown by default.
-  showPhotoInLevelChart  Boolean @default(true)
-  showMobileInLevelChart Boolean @default(true)
-  chatReachability  ChatReachability @default(LEGS_ONLY)
+  showPhotoToOthers   Boolean          @default(false)
+  showOnlineStatus    Boolean          @default(true)
+  chatReachability    ChatReachability @default(LEGS_ONLY)
 
   // Blood Bank — opt-in only; a member is never listed as a donor without
   // explicitly turning this on. Uses the bloodGroup field above.
   availableToDonateBlood Boolean @default(false)
 
-  // Chat/social profile extras — all optional, shown in the chat "Chat Info" panel.
-  coverPhotoUrl       String?
-  bio                 String?
-  statusText          String?
-  // When off, this member's read receipts are hidden from senders (they only
-  // ever see "delivered", never "read") — see src/lib/chat.ts getConversation.
-  readReceiptsEnabled Boolean @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 }
 
 enum ChatReachability {
@@ -228,29 +187,17 @@ enum ChatReachability {
 // sent and the other has accepted a FriendRequest — see src/lib/chat.ts.
 
 model Message {
-  id            String      @id @default(cuid())
-  senderId      String
-  sender        User        @relation("MessageSender", fields: [senderId], references: [id])
-  receiverId    String
-  receiver      User        @relation("MessageReceiver", fields: [receiverId], references: [id])
-  type          MessageType @default(TEXT)
-  body          String?
-  attachmentUrl String?
-  durationSec   Int?
-  readAt        DateTime?
-  createdAt     DateTime    @default(now())
-
-  // Reply/edit/delete/pin/forward — all additive, all optional.
-  deletedAt   DateTime?
-  editedAt    DateTime?
-  replyToId   String?
-  replyTo     Message?  @relation("MessageReplyTo", fields: [replyToId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  replies     Message[] @relation("MessageReplyTo")
-  isForwarded Boolean   @default(false)
-  pinnedAt    DateTime?
-
-  reactions MessageReaction[]
-  starredBy StarredMessage[]
+  id             String      @id @default(cuid())
+  senderId       String
+  sender         User        @relation("MessageSender", fields: [senderId], references: [id])
+  receiverId     String
+  receiver       User        @relation("MessageReceiver", fields: [receiverId], references: [id])
+  type           MessageType @default(TEXT)
+  body           String?
+  attachmentUrl  String?
+  durationSec    Int?
+  readAt         DateTime?
+  createdAt      DateTime    @default(now())
 
   @@index([senderId, receiverId, createdAt])
   @@index([receiverId, senderId, createdAt])
@@ -260,67 +207,6 @@ enum MessageType {
   TEXT
   IMAGE
   VOICE
-}
-
-// One reaction per user per message — reacting again with the same emoji
-// removes it, a different emoji replaces it. See src/lib/chat.ts toggleReaction.
-model MessageReaction {
-  id        String   @id @default(cuid())
-  messageId String
-  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  emoji     String
-  createdAt DateTime @default(now())
-
-  @@unique([messageId, userId])
-}
-
-model StarredMessage {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation("StarredMessageOwner", fields: [userId], references: [id])
-  messageId String
-  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-
-  @@unique([userId, messageId])
-}
-
-// A one-directional block. Blocking someone also ends any existing
-// FriendRequest between the two (see src/lib/chat.ts blockUser).
-model BlockedUser {
-  id        String   @id @default(cuid())
-  blockerId String
-  blocker   User     @relation("Blocker", fields: [blockerId], references: [id])
-  blockedId String
-  blocked   User     @relation("Blocked", fields: [blockedId], references: [id])
-  createdAt DateTime @default(now())
-
-  @@unique([blockerId, blockedId])
-}
-
-// Per-user conversation archive — archiving is one-sided, not shared with
-// the other participant.
-model ArchivedConversation {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  otherUserId String
-  createdAt   DateTime @default(now())
-
-  @@unique([userId, otherUserId])
-}
-
-// Ephemeral "is typing" marker, upserted on keystroke and considered stale
-// after a few seconds — see src/lib/chat.ts setTyping/isTyping.
-model TypingStatus {
-  id         String   @id @default(cuid())
-  userId     String
-  receiverId String
-  updatedAt  DateTime @updatedAt
-
-  @@unique([userId, receiverId])
 }
 
 model FriendRequest {
@@ -365,20 +251,20 @@ model FriendListMember {
 // ---------- Registration ----------
 
 model Registration {
-  id                   String             @id @default(cuid())
-  userId               String
-  user                 User               @relation("OwnRegistrations", fields: [userId], references: [id])
-  method               RegistrationMethod
-  sponsorId            String?
-  sponsor              User?              @relation("SponsorRegistrations", fields: [sponsorId], references: [id])
-  parentRegistrationId String?
-  parentRegistration   Registration?      @relation("ReRegistrationChain", fields: [parentRegistrationId], references: [id])
-  reRegistrations      Registration[]     @relation("ReRegistrationChain")
-  orderId              String?            @unique
-  order                Order?             @relation(fields: [orderId], references: [id])
-  status               AccountStatus      @default(PENDING)
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
+  id                    String             @id @default(cuid())
+  userId                String
+  user                  User               @relation("OwnRegistrations", fields: [userId], references: [id])
+  method                RegistrationMethod
+  sponsorId             String?
+  sponsor               User?              @relation("SponsorRegistrations", fields: [sponsorId], references: [id])
+  parentRegistrationId  String?
+  parentRegistration    Registration?      @relation("ReRegistrationChain", fields: [parentRegistrationId], references: [id])
+  reRegistrations       Registration[]     @relation("ReRegistrationChain")
+  orderId               String?            @unique
+  order                 Order?             @relation(fields: [orderId], references: [id])
+  status                AccountStatus      @default(PENDING)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
 
   @@index([method, status])
 }
@@ -389,12 +275,12 @@ model Registration {
 // max 3 children per node). Placement is never trusted from client input.
 
 model ReferralRelationship {
-  id         String   @id @default(cuid())
-  referrerId String
-  referrer   User     @relation("Referrer", fields: [referrerId], references: [id])
-  refereeId  String   @unique
-  referee    User     @relation("Referee", fields: [refereeId], references: [id])
-  createdAt  DateTime @default(now())
+  id          String   @id @default(cuid())
+  referrerId  String
+  referrer    User     @relation("Referrer", fields: [referrerId], references: [id])
+  refereeId   String   @unique
+  referee     User     @relation("Referee", fields: [refereeId], references: [id])
+  createdAt   DateTime @default(now())
 
   @@index([referrerId])
 }
@@ -429,9 +315,9 @@ model TreePlacement {
   parentId  String?
   parent    TreePlacement?  @relation("TreeChildren", fields: [parentId], references: [id])
   children  TreePlacement[] @relation("TreeChildren")
-  level     Int // absolute depth from the platform root, 1-10
-  position  Int // sibling slot, 1-3
-  path      String // materialized ancestor path, e.g. "r.a1.a2.a3", for subtree queries
+  level     Int             // absolute depth from the platform root, 1-10
+  position  Int             // sibling slot, 1-3
+  path      String          // materialized ancestor path, e.g. "r.a1.a2.a3", for subtree queries
   createdAt DateTime        @default(now())
 
   @@unique([parentId, position])
@@ -459,8 +345,6 @@ model ReEntryPlacement {
   position  Int
   path      String
   createdAt DateTime           @default(now())
-  // Bonus Points this re-entry position earned from its own legs.
-  bonusPoints BonusPointLedger[]
 
   @@unique([parentId, position])
   @@index([path])
@@ -478,25 +362,24 @@ model ProductCategory {
 }
 
 model Product {
-  id            String          @id @default(cuid())
-  name          String
-  slug          String          @unique
-  description   String
-  categoryId    String
-  category      ProductCategory @relation(fields: [categoryId], references: [id])
-  price         Decimal         @db.Decimal(10, 2)
-  fileFormat    String
-  fileSizeBytes Int
-  coverImageUrl String?
-  previewUrl    String?
-  isPublished   Boolean         @default(false)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  description    String
+  categoryId     String
+  category       ProductCategory @relation(fields: [categoryId], references: [id])
+  price          Decimal   @db.Decimal(10, 2)
+  fileFormat     String
+  fileSizeBytes  Int
+  coverImageUrl  String?
+  previewUrl     String?
+  isPublished    Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  files          ProductFile[]
-  orderItems     OrderItem[]
-  entitlements   DownloadEntitlement[]
-  supportTickets SupportTicket[]
+  files        ProductFile[]
+  orderItems   OrderItem[]
+  entitlements DownloadEntitlement[]
 
   @@index([isPublished, categoryId])
 }
@@ -505,7 +388,7 @@ model ProductFile {
   id               String   @id @default(cuid())
   productId        String
   product          Product  @relation(fields: [productId], references: [id])
-  storageKey       String // key/path in private object storage, never public
+  storageKey       String   // key/path in private object storage, never public
   originalFileName String
   mimeType         String
   sizeBytes        Int
@@ -522,12 +405,8 @@ model Order {
   user        User          @relation(fields: [userId], references: [id])
   amount      Decimal       @db.Decimal(10, 2)
   currency    String        @default("INR")
-  purpose     String // REGISTRATION_DIRECT | REGISTRATION_RE | REGISTRATION_REFERRAL | REGISTRATION_MEMBER_CREATED | PRODUCT_PURCHASE
+  purpose     String        // REGISTRATION_DIRECT | REGISTRATION_RE | REGISTRATION_REFERRAL | REGISTRATION_MEMBER_CREATED | PRODUCT_PURCHASE
   status      PaymentStatus @default(CREATED)
-  // Mobile number the member gave for this order's bonus points (Re-Registration
-  // form). For the admin's Bonus Point review only — points always go to the
-  // order's own owner, never to whoever this number belongs to.
-  bonusMobile String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -553,24 +432,24 @@ model OrderItem {
 }
 
 model Payment {
-  id                 String        @id @default(cuid())
-  orderId            String
-  order              Order         @relation(fields: [orderId], references: [id])
-  gateway            String        @default("razorpay")
-  gatewayOrderId     String        @unique
-  gatewayPaymentId   String?       @unique
-  signature          String?
-  status             PaymentStatus @default(CREATED)
-  amount             Decimal       @db.Decimal(10, 2)
-  rawResponse        Json?
-  idempotencyKey     String        @unique
+  id               String        @id @default(cuid())
+  orderId          String
+  order            Order         @relation(fields: [orderId], references: [id])
+  gateway          String        @default("razorpay")
+  gatewayOrderId   String        @unique
+  gatewayPaymentId String?       @unique
+  signature        String?
+  status           PaymentStatus @default(CREATED)
+  amount           Decimal       @db.Decimal(10, 2)
+  rawResponse      Json?
+  idempotencyKey   String        @unique
   // Collected on self-reported UPI payments only, before the QR is shown —
   // the payer's own mobile number, for the admin's manual Bonus Point award
   // (see Payment Verification). Never used to look up or credit any other
   // account — the points always go to this payment's order owner.
   selfReportedMobile String?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   webhooks PaymentWebhook[]
 
@@ -662,40 +541,34 @@ model BonusPointLedger {
   sourceId   String?
   status     PointStatus @default(PENDING)
   createdAt  DateTime    @default(now())
-  // Which of the member's accounts earned this: null = their main account;
-  // set = one of their re-entry positions (Re-Registration). Total Bonus
-  // Points sums all of them (src/lib/points/total-bonus.ts).
-  reEntryPlacementId String?
-  reEntryPlacement   ReEntryPlacement? @relation(fields: [reEntryPlacementId], references: [id])
 
   @@index([userId, status])
-  @@index([reEntryPlacementId])
 }
 
 model RewardRule {
-  id               String   @id @default(cuid())
-  code             String   @unique
-  name             String
-  description      String
-  isEnabled        Boolean  @default(false)
-  config           Json
-  legalReviewNote  String   @default("Disabled pending documented legal review under applicable Indian direct-selling, consumer-protection and payment regulations.")
-  updatedByAdminId String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                        String   @id @default(cuid())
+  code                      String   @unique
+  name                      String
+  description               String
+  isEnabled                 Boolean  @default(false)
+  config                    Json
+  legalReviewNote           String   @default("Disabled pending documented legal review under applicable Indian direct-selling, consumer-protection and payment regulations.")
+  updatedByAdminId          String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 }
 
 // ---------- Finance follow-through ----------
 
 model Refund {
-  id          String    @id @default(cuid())
+  id          String   @id @default(cuid())
   orderId     String
-  order       Order     @relation(fields: [orderId], references: [id])
-  amount      Decimal   @db.Decimal(10, 2)
+  order       Order    @relation(fields: [orderId], references: [id])
+  amount      Decimal  @db.Decimal(10, 2)
   reason      String
-  status      String    @default("REQUESTED")
+  status      String   @default("REQUESTED")
   processedAt DateTime?
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime @default(now())
 }
 
 model Invoice {
@@ -727,12 +600,9 @@ model BankAccountDetail {
 
 enum WithdrawalStatus {
   PENDING
-  UNDER_REVIEW
   APPROVED
-  PROCESSING
-  PAID
   REJECTED
-  CANCELLED
+  PAID
 }
 
 // A withdrawal request is a manual workflow only — requesting, approving,
@@ -740,49 +610,22 @@ enum WithdrawalStatus {
 // gateway. "Paid" means an admin transferred money outside the app and
 // recorded a reference, the same trust model as the UPI self-report flow.
 model WithdrawalRequest {
-  id                String           @id @default(cuid())
-  userId            String
-  user              User             @relation(fields: [userId], references: [id])
-  amountInr         Decimal          @db.Decimal(10, 2)
-  note              String?
-  status            WithdrawalStatus @default(PENDING)
-  decisionNote      String?
-  decidedById       String?
-  decidedAt         DateTime?
-  paymentReference  String?
-  paidById          String?
-  paidAt            DateTime?
-  // Worked out when the member submits: amountInr − chargesInr − tdsInr = netPayableInr.
-  chargesInr        Decimal          @default(0) @db.Decimal(10, 2)
-  tdsInr            Decimal          @default(0) @db.Decimal(10, 2)
-  netPayableInr     Decimal?         @db.Decimal(10, 2)
-  upiId             String?
-  // Copy of the bank details at the time of the request (details on file can change later).
-  bankAccountHolder String?
-  bankAccountNumber String?
-  bankIfscCode      String?
-  bankName          String?
-  otpVerifiedAt     DateTime?
-  cancelledAt       DateTime?
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id])
+  amountInr        Decimal          @db.Decimal(10, 2)
+  note             String?
+  status           WithdrawalStatus @default(PENDING)
+  decisionNote     String?
+  decidedById      String?
+  decidedAt        DateTime?
+  paymentReference String?
+  paidById         String?
+  paidAt           DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   @@index([userId, status])
-}
-
-// One-time code a member must enter to submit a withdrawal request. Only a
-// hash of the code is stored; it expires after a few minutes and is used once.
-model WithdrawalOtp {
-  id         String    @id @default(cuid())
-  userId     String
-  user       User      @relation(fields: [userId], references: [id])
-  codeHash   String
-  expiresAt  DateTime
-  attempts   Int       @default(0)
-  consumedAt DateTime?
-  createdAt  DateTime  @default(now())
-
-  @@index([userId, createdAt])
 }
 
 // ---------- Support & ops ----------
@@ -791,7 +634,6 @@ enum TicketType {
   COMPLAINT
   QUERY
   DISPUTE
-  FEEDBACK
   OTHER
 }
 
@@ -814,26 +656,19 @@ model SupportTicket {
   type       TicketType       @default(OTHER)
   categoryId String?
   category   SupportCategory? @relation(fields: [categoryId], references: [id])
-  // The purchased product a ticket is about (optional) — for product-wise complaint reports.
-  productId  String?
-  product    Product?         @relation(fields: [productId], references: [id])
-  // Set when an admin first marks the ticket RESOLVED or CLOSED; cleared if reopened.
-  resolvedAt DateTime?
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
   responses TicketResponse[]
-
-  @@index([type, status, createdAt])
 }
 
 model TicketResponse {
-  id          String        @id @default(cuid())
-  ticketId    String
-  ticket      SupportTicket @relation(fields: [ticketId], references: [id])
+  id         String        @id @default(cuid())
+  ticketId   String
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id])
   responderId String
-  message     String
-  createdAt   DateTime      @default(now())
+  message    String
+  createdAt  DateTime      @default(now())
 }
 
 model Notification {
@@ -842,12 +677,8 @@ model Notification {
   user      User      @relation(fields: [userId], references: [id])
   title     String
   message   String
-  // Where tapping the notification takes the member (e.g. /dashboard/friends/requests).
-  link      String?
   readAt    DateTime?
   createdAt DateTime  @default(now())
-
-  @@index([userId, createdAt])
 }
 
 model AdminAuditLog {
@@ -875,50 +706,27 @@ model AppSetting {
 // a reward-rule-gated feature — entry is free registration, not a payout.
 
 model CricketTeam {
-  id                String               @id @default(cuid())
-  teamCode          String               @unique
-  teamName          String
-  logoUrl           String?
-  ownerName         String?
-  managerName       String?
-  managerMobile     String?
-  captainName       String?
-  captainMobile     String?
-  viceCaptainName   String?
-  viceCaptainMobile String?
-  // Admin-set only — entry is free; this is a manual tracking field, never a
-  // real payment collected through this app. See src/app/actions/cricket.ts.
-  paymentStatus     CricketPaymentStatus @default(PENDING)
-  registeredById    String               @unique
-  registeredBy      User                 @relation(fields: [registeredById], references: [id])
-  createdAt         DateTime             @default(now())
-  members           CricketTeamMember[]
-}
-
-enum CricketPaymentStatus {
-  PENDING
-  PAID
-  WAIVED
+  id             String              @id @default(cuid())
+  teamCode       String              @unique
+  teamName       String
+  registeredById String              @unique
+  registeredBy   User                @relation(fields: [registeredById], references: [id])
+  createdAt      DateTime            @default(now())
+  members        CricketTeamMember[]
 }
 
 model CricketTeamMember {
-  id                String      @id @default(cuid())
-  teamId            String
-  team              CricketTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  position          Int
-  name              String
-  nickname          String?
-  city              String
-  dateOfBirth       DateTime
-  age               Int // computed from dateOfBirth at submission time
-  mobile            String
-  role              String
-  photoUrl          String?
-  // Private storage key (see src/lib/storage.ts) — a personal ID document,
-  // never a public URL. Only an admin can read it back (see the admin
-  // cricket-id-proof API route).
-  idProofStorageKey String?
-  idProofFileName   String?
+  id          String      @id @default(cuid())
+  teamId      String
+  team        CricketTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  position    Int
+  name        String
+  nickname    String?
+  city        String
+  dateOfBirth DateTime
+  age         Int // computed from dateOfBirth at submission time
+  mobile      String
+  role        String
 
   @@unique([teamId, position])
 }
@@ -991,46 +799,6 @@ model MemberPayment {
   @@index([userId, transactionDate])
 }
 
-// ---------- Benefit Achiever ----------
-// A record that an admin handed a member a Benefit Achiever reward: a star-tier
-// gift (kind TIER_GIFT, tier 1-4), a Golden Points payment (GOLDEN_POINTS), or
-// a 50-day journey prize (JOURNEY_PRIZE, tier = prize stage). Money moves
-// outside this app; this is the record and payment history only.
-model BenefitPayout {
-  id             String   @id @default(cuid())
-  userId         String
-  user           User     @relation("BenefitPayoutRecipient", fields: [userId], references: [id])
-  kind           String
-  tier           Int?
-  amountInr      Decimal  @db.Decimal(12, 2)
-  description    String
-  transactionRef String?
-  paidAt         DateTime
-  note           String?
-  recordedById   String
-  recordedBy     User     @relation("BenefitPayoutRecordedBy", fields: [recordedById], references: [id])
-  createdAt      DateTime @default(now())
-
-  @@index([userId, kind])
-  @@index([kind, paidAt])
-}
-
-// A member's 50-day journey result, recorded once when their 50 days end and
-// never changed afterwards (Achiever → Page 6, profiles, prize). Later point
-// changes — reversals, late or back-dated credits — don't alter it. The member's
-// all-time point balances keep growing separately.
-model JourneySnapshot {
-  id           String   @id @default(cuid())
-  userId       String   @unique
-  user         User     @relation(fields: [userId], references: [id])
-  registeredAt DateTime
-  endsAt       DateTime
-  silver       Int
-  bonus        Int
-  prizeStage   Int?
-  recordedAt   DateTime @default(now())
-}
-
 // ---------- News & Events ----------
 // Admin-authored posts for seminars, company updates, and events — shown on
 // the public News & Events page.
@@ -1089,25 +857,6 @@ model Plan {
   createdAt   DateTime @default(now())
 }
 
-// ---------- Referral share attachments ----------
-// A small shared pool of documents (max 5 active at a time — enforced in
-// src/app/actions/referral-attachments.ts, not here) that a member can pick
-// from when sharing their referral link — see src/components/tree/share-menu-button.tsx
-// and share-referral-link.tsx. The channels these build for (mailto:, wa.me,
-// Facebook/Telegram share links) can't carry real binary attachments, so a
-// picked document is included as a titled download link in the shared text —
-// the same approach this app already used for the business-plan PDF link.
-
-model ReferralAttachment {
-  id          String   @id @default(cuid())
-  title       String
-  fileUrl     String
-  fileName    String
-  createdById String
-  createdBy   User     @relation("ReferralAttachmentAuthor", fields: [createdById], references: [id])
-  createdAt   DateTime @default(now())
-}
-
 // ---------- Member management (admin) ----------
 
 // One row per successful sign-in — powers the admin "Member Login History" view.
@@ -1138,24 +887,14 @@ model FailedLoginAttempt {
 // ---------- Security & administration (admin) ----------
 
 model DatabaseBackupLog {
-  id            String   @id @default(cuid())
-  triggeredById String
-  triggeredBy   User     @relation(fields: [triggeredById], references: [id])
-  filename      String
-  sizeBytes     Int
-  status        String // SUCCESS | FAILED
-  errorMessage  String?
-  createdAt     DateTime @default(now())
-}
-
-model DatabaseRestoreLog {
-  id            String   @id @default(cuid())
-  triggeredById String
-  triggeredBy   User     @relation(fields: [triggeredById], references: [id])
-  filename      String // the backup file that was restored from
-  status        String // SUCCESS | FAILED
-  errorMessage  String?
-  createdAt     DateTime @default(now())
+  id             String   @id @default(cuid())
+  triggeredById  String
+  triggeredBy    User     @relation(fields: [triggeredById], references: [id])
+  filename       String
+  sizeBytes      Int
+  status         String   // SUCCESS | FAILED
+  errorMessage   String?
+  createdAt      DateTime @default(now())
 }
 
 enum MemberDocumentStatus {

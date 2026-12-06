@@ -51,13 +51,10 @@ export function PayButton({
   orderId,
   customerName,
   customerEmail,
-  successHref,
 }: {
   orderId: string;
   customerName: string;
   customerEmail: string;
-  /** Where to go once the payment is verified; stays on the page when omitted. */
-  successHref?: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -99,8 +96,7 @@ export function PayButton({
             setPending(false);
             return;
           }
-          if (successHref) router.push(successHref);
-          else router.refresh();
+          router.refresh();
         },
         modal: {
           ondismiss: () => setPending(false),

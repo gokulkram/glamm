@@ -9,18 +9,13 @@ export default async function MySupportPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/dashboard/support");
 
-  const [tickets, categories, entitlements] = await Promise.all([
+  const [tickets, categories] = await Promise.all([
     prisma.supportTicket.findMany({
       where: { userId: session.user.id },
       orderBy: { createdAt: "desc" },
     }),
     prisma.supportCategory.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
-    prisma.downloadEntitlement.findMany({
-      where: { userId: session.user.id },
-      select: { product: { select: { id: true, name: true } } },
-    }),
   ]);
-  const products = [...new Map(entitlements.map((e) => [e.product.id, e.product])).values()];
 
   return (
     <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
@@ -29,7 +24,7 @@ export default async function MySupportPage() {
       <div className="mt-6 rounded-xl border border-navy-100 bg-white p-6 shadow-sm">
         <h2 className="text-sm font-semibold text-navy-900">New ticket</h2>
         <div className="mt-3">
-          <NewTicketForm categories={categories} products={products} />
+          <NewTicketForm categories={categories} />
         </div>
       </div>
 

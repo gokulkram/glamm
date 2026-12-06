@@ -1,13 +1,4 @@
-import path from "node:path";
-import { stat } from "node:fs/promises";
 import nodemailer from "nodemailer";
-import { prisma } from "@/lib/prisma";
-
-type MailAttachment = { filename: string; path: string };
-
-const PUBLIC_DIR = path.resolve(process.cwd(), "public");
-/** Keep the welcome email well under common mailbox limits (Gmail: 25MB). */
-const MAX_ATTACHMENTS_BYTES = 15 * 1024 * 1024;
 
 export function isEmailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASSWORD);
@@ -27,13 +18,7 @@ function getTransport() {
  * throws — a failed/unconfigured email must never break the calling flow
  * (e.g. registration), same posture as the reward-points granting helpers.
  */
-export async function sendMail(opts: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  attachments?: MailAttachment[];
-}): Promise<void> {
+export async function sendMail(opts: { to: string; subject: string; text: string; html: string }): Promise<void> {
   if (!isEmailConfigured()) {
     console.log(`[mailer] SMTP not configured — skipped email "${opts.subject}" to ${opts.to}.`);
     return;
@@ -45,44 +30,9 @@ export async function sendMail(opts: {
       subject: opts.subject,
       text: opts.text,
       html: opts.html,
-      attachments: opts.attachments,
     });
   } catch (error) {
     console.error(`[mailer] Failed to send "${opts.subject}" to ${opts.to}:`, error);
-  }
-}
-
-/**
- * The company marketing files sent with the welcome email: the business plan PDF
- * and the business plan images uploaded by the admin (Plans). Files that are
- * missing on disk are skipped, and the total is capped at MAX_ATTACHMENTS_BYTES.
- * Never throws — on any error the email simply goes without attachments.
- */
-export async function getMarketingAttachments(): Promise<MailAttachment[]> {
-  try {
-    const plans = await prisma.plan.findMany({ select: { imageUrl: true }, orderBy: { createdAt: "asc" } });
-    const candidates = [
-      { filename: "business-plan.pdf", urlPath: "/documents/business-plan.pdf" },
-      ...plans.map((p, i) => ({
-        filename: `business-plan-${i + 1}${path.extname(p.imageUrl) || ".png"}`,
-        urlPath: p.imageUrl,
-      })),
-    ];
-
-    const attachments: MailAttachment[] = [];
-    let total = 0;
-    for (const c of candidates) {
-      const filePath = path.resolve(PUBLIC_DIR, `.${c.urlPath}`);
-      if (!filePath.startsWith(PUBLIC_DIR + path.sep)) continue; // only files inside public/
-      const info = await stat(filePath).catch(() => null);
-      if (!info?.isFile() || total + info.size > MAX_ATTACHMENTS_BYTES) continue;
-      total += info.size;
-      attachments.push({ filename: c.filename, path: filePath });
-    }
-    return attachments;
-  } catch (error) {
-    console.error("[mailer] Could not collect marketing attachments:", error);
-    return [];
   }
 }
 
@@ -92,8 +42,6 @@ export async function sendWelcomeEmail(opts: {
   memberId: string;
   password: string;
 }): Promise<void> {
-  // Skip the file lookup when no email will be sent anyway.
-  const attachments = isEmailConfigured() ? await getMarketingAttachments() : [];
   const loginUrl = `${process.env.NEXTAUTH_URL ?? ""}/login`;
   const subject = "Welcome to Digital Product Hub — your login details";
   const text = [
@@ -107,7 +55,6 @@ export async function sendWelcomeEmail(opts: {
     `Password: ${opts.password}`,
     ``,
     `Please log in and change your password from your profile.`,
-    ...(attachments.length ? [``, `Our business plan and marketing files are attached to this email.`] : []),
   ].join("\n");
   const html = `
     <p>Hi ${opts.name},</p>
@@ -119,9 +66,8 @@ export async function sendWelcomeEmail(opts: {
       <tr><td><strong>Password</strong></td><td>${opts.password}</td></tr>
     </table>
     <p>Please log in and change your password from your profile.</p>
-    ${attachments.length ? "<p>Our business plan and marketing files are attached to this email.</p>" : ""}
   `;
-  await sendMail({ to: opts.to, subject, text, html, attachments });
+  await sendMail({ to: opts.to, subject, text, html });
 }
 
 export async function sendTicketReplyEmail(opts: {

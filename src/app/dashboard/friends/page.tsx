@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
+import { Users, UserPlus, Sparkles, Cake } from "lucide-react";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getChatContacts } from "@/lib/chat";
 import { daysUntilNextBirthday, formatBirthdayDate } from "@/lib/birthdays";
-import { getUnreadNotificationCount } from "@/lib/notifications";
-import { getUnreadChats } from "@/lib/notification-center";
 import { FriendsSubNav } from "@/components/chat/friends-sub-nav";
-import { SocialHub } from "@/components/chat/social-hub";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
+import { StatCard } from "@/components/ui/stat-card";
 
 const DEFAULT_AVATAR = "/avatars/default-avatar.svg";
 const UPCOMING_WINDOW_DAYS = 30;
@@ -19,12 +16,7 @@ export default async function FriendsHomePage() {
   if (!session) redirect("/login?callbackUrl=/dashboard/friends");
   if (session.user.role !== "MEMBER") redirect("/dashboard");
 
-  const [contacts, placement, unreadNotifications] = await Promise.all([
-    getChatContacts(session.user.id),
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-    getUnreadNotificationCount(session.user.id),
-  ]);
-  const unreadMessages = (await getUnreadChats(session.user.id, contacts)).reduce((sum, c) => sum + c.count, 0);
+  const contacts = await getChatContacts(session.user.id);
 
   const friends = contacts.filter((c) => c.friendStatus === "friends");
   const incomingRequests = contacts.filter((c) => c.friendStatus === "pending_incoming");
@@ -36,13 +28,7 @@ export default async function FriendsHomePage() {
     .sort((a, b) => a.daysUntil - b.daysUntil);
 
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember
-      level={placement?.level ?? null}
-      teamContacts={contacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold text-navy-900">Friends</h1>
       <p className="mt-1 text-sm text-navy-600">
         Browse photos of your sponsor, your downline, and anyone company-wide who allows it.
@@ -52,15 +38,11 @@ export default async function FriendsHomePage() {
         <FriendsSubNav />
       </div>
 
-      {/* One place for the counts: the Social Hub tiles (no separate stat cards repeating them). */}
-      <div className="mt-6">
-        <SocialHub
-          friendCount={friends.length}
-          requestCount={incomingRequests.length}
-          suggestionCount={suggestions.length}
-          birthdayCount={upcomingBirthdays.length}
-          notificationCount={unreadNotifications + unreadMessages}
-        />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon={Users} label="All friends" value={friends.length} color="blue" />
+        <StatCard icon={UserPlus} label="Friend requests" value={incomingRequests.length} color="pink" />
+        <StatCard icon={Sparkles} label="Suggestions" value={suggestions.length} color="amber" />
+        <StatCard icon={Cake} label="Birthdays this month" value={upcomingBirthdays.length} color="purple" />
       </div>
 
       {incomingRequests.length > 0 && (
@@ -116,7 +98,7 @@ export default async function FriendsHomePage() {
           </div>
         </div>
       )}
-    </MemberPageShell>
+    </div>
   );
 }
 

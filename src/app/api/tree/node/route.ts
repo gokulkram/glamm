@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getNodeWithChildren, isWithinSubtree, findPlacementByMemberId, searchMyNetwork } from "@/lib/tree/view";
-import { searchNetwork } from "@/lib/tree/network-search";
+import { getNodeWithChildren, isWithinSubtree, findPlacementByMemberId } from "@/lib/tree/view";
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -16,27 +15,10 @@ export async function GET(request: NextRequest) {
 
   const url = new URL(request.url);
   const search = url.searchParams.get("search");
-  const q = url.searchParams.get("q");
   let nodeId = url.searchParams.get("nodeId");
 
   if (search) {
     const found = await findPlacementByMemberId(search);
-    if (!found) return NextResponse.json({ error: "No member found with that ID." }, { status: 404 });
-    nodeId = found.id;
-  }
-
-  if (q) {
-    const matches = isAdmin
-      ? (await searchNetwork(q)).map((m) => ({ memberId: m.memberId, displayName: m.name, status: m.status }))
-      : await searchMyNetwork(session.user.id, q);
-
-    if (matches.length === 0) {
-      return NextResponse.json({ error: "No member found matching that name, ID, or mobile number." }, { status: 404 });
-    }
-    if (matches.length > 1) {
-      return NextResponse.json({ multiple: true, matches });
-    }
-    const found = await findPlacementByMemberId(matches[0]!.memberId);
     if (!found) return NextResponse.json({ error: "No member found with that ID." }, { status: 404 });
     nodeId = found.id;
   }

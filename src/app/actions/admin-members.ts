@@ -8,7 +8,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logAdminAction } from "@/lib/admin/audit";
-import { notifySafely } from "@/lib/notifications";
 import { DEFAULT_RESET_PASSWORD } from "@/lib/password-defaults";
 import { sendMail } from "@/lib/mailer";
 import { validateUploadedFile } from "@/lib/upload-validation";
@@ -24,8 +23,7 @@ async function requireAdminSession() {
 }
 
 const memberDetailsSchema = z.object({
-  // Same CAPITAL-letters rule as registration.
-  name: z.string().trim().min(2, "Enter the member's full name.").max(100).transform((v) => v.toUpperCase()),
+  name: z.string().trim().min(2, "Enter the member's full name.").max(100),
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
   mobile: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number."),
   city: z.string().trim().max(100).optional().or(z.literal("")),
@@ -155,19 +153,6 @@ export async function setMemberDocumentStatusAction(
     targetId: documentId,
     metadata: { status },
   });
-
-  // Tell the member when their document is decided (not when it's put back to pending).
-  if (status !== doc.status && status !== "PENDING") {
-    const label = doc.documentType.replace(/_/g, " ").toLowerCase();
-    await notifySafely(
-      doc.userId,
-      status === "VERIFIED" ? "Document verified" : "Document not accepted",
-      status === "VERIFIED"
-        ? `Your ${label} document has been verified.`
-        : `Your ${label} document was not accepted. Please check My Profile → KYC and upload it again.`,
-      "/dashboard/profile?tab=kyc",
-    );
-  }
 
   revalidatePath(`/admin/members/${doc.userId}/documents`);
   return { ok: true };

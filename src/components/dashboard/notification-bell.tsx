@@ -7,7 +7,7 @@ import { getNotificationsAction, markNotificationsReadAction } from "@/app/actio
 
 const POLL_INTERVAL_MS = 10_000;
 
-type NotificationItem = { id: string; title: string; message: string; link: string | null; createdAt: string; read: boolean };
+type NotificationItem = { id: string; title: string; message: string; createdAt: string; read: boolean };
 
 function timeAgo(iso: string): string {
   const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -16,6 +16,12 @@ function timeAgo(iso: string): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
   return `${Math.floor(hours / 24)}d ago`;
+}
+
+function linkFor(notification: NotificationItem): string | null {
+  if (notification.title === "New friend request") return "/dashboard/friends/requests";
+  if (notification.title === "New announcement") return "/dashboard/announcements";
+  return null;
 }
 
 export function NotificationBell() {
@@ -64,11 +70,11 @@ export function NotificationBell() {
         type="button"
         onClick={handleToggle}
         aria-label="Notifications"
-        className="relative rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+        className="relative rounded-lg p-2 text-navy-500 hover:bg-navy-50 hover:text-navy-900"
       >
         <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium text-white ring-2 ring-purple-600">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-medium text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -84,7 +90,7 @@ export function NotificationBell() {
               <p className="px-4 py-6 text-center text-sm text-navy-400">No notifications yet.</p>
             ) : (
               notifications.map((notification) => {
-                const href = notification.link;
+                const href = linkFor(notification);
                 const body = (
                   <div className={`px-4 py-3 text-left ${!notification.read ? "bg-indigo-50/50" : ""}`}>
                     <p className="text-sm font-medium text-navy-900">{notification.title}</p>
@@ -109,13 +115,6 @@ export function NotificationBell() {
               })
             )}
           </div>
-          <Link
-            href="/dashboard/notifications"
-            onClick={() => setOpen(false)}
-            className="block border-t border-navy-100 px-4 py-2 text-center text-xs font-semibold text-indigo-700 hover:bg-navy-50"
-          >
-            See all notifications
-          </Link>
         </div>
       )}
     </div>

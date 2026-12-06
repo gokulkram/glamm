@@ -13,22 +13,18 @@ import {
   referralEntrySchema,
 } from "@/lib/registration/schemas";
 import { maskName } from "@/lib/registration/mask";
-import { placeUnderSponsor } from "@/lib/tree/placement";
+import { placeAsNewRoot, placeUnderSponsor } from "@/lib/tree/placement";
 import { placeReEntryAsNewRoot, placeReEntryUnderPlacement } from "@/lib/reentry/placement";
 import { resolveReEntryTargetByMemberId, isValidReEntryTargetForViewer } from "@/lib/reentry/candidates";
 import { grantDirectRegistrationSilverPoints } from "@/lib/points/direct-registration";
 import { grantGoldenRowCompletionPoint } from "@/lib/points/golden-row-completion";
-import { grantNineTierJourneySilverPoints, grantNineTierJourneyBonusPoints } from "@/lib/points/nine-tier-journey";
-import { grantBloodDonorOptInBonusPoints } from "@/lib/points/bonus-rules";
+import { grantNineTierJourneySilverPoints } from "@/lib/points/nine-tier-journey";
 import { sendWelcomeEmail } from "@/lib/mailer";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { recordDuplicateReferralAttempt } from "@/lib/registration/referral-tracking";
 import { validateRegistrationPhoto } from "@/lib/upload-validation";
 import { generatePhotoFilename, saveMemberPhoto } from "@/lib/public-storage";
-import { newAccountPhotoFields } from "@/lib/photo-approval";
 import { autoLoginUser } from "@/lib/auto-login";
-import { getNewMemberStatus } from "@/lib/settings";
-import { placeDirectEntryMember } from "@/lib/tree/matching";
 import type { ActionState } from "@/lib/registration/types";
 import type { AppRole, AppStatus } from "@/types/next-auth";
 
@@ -105,23 +101,10 @@ export async function registerDirectEntry(
     };
   }
 
-  const {
-    name,
-    email,
-    mobile,
-    dateOfBirth,
-    gender,
-    city,
-    bloodGroup,
-    availableToDonateBlood,
-    showPhotoToOthers,
-    showOnlineStatus,
-    chatReachability,
-    password,
-  } = parsed.data;
+  const { name, email, mobile, dateOfBirth, gender, city, showPhotoToOthers, showOnlineStatus, chatReachability, password } =
+    parsed.data;
   const passwordHash = await bcrypt.hash(password, 12);
   const amount = await getRegistrationOrderAmountInr();
-  const initialStatus = await getNewMemberStatus();
 
   let orderId: string;
   let registeredUser:
@@ -134,22 +117,12 @@ export async function registerDirectEntry(
       email,
       mobile,
       passwordHash,
-      ...newAccountPhotoFields(photoResult.photoUrl, gender),
+      photoUrl: photoResult.photoUrl,
       role: "MEMBER",
-      status: initialStatus,
+      status: "PENDING",
       consentAcceptedAt: new Date(),
       profile: {
-        create: {
-          referralCode: memberId,
-          dateOfBirth,
-          gender,
-          city,
-          bloodGroup,
-          availableToDonateBlood,
-          showPhotoToOthers,
-          showOnlineStatus,
-          chatReachability,
-        },
+        create: { referralCode: memberId, dateOfBirth, gender, city, showPhotoToOthers, showOnlineStatus, chatReachability },
       },
       registrations: {
         create: { method: "DIRECT_ENTRY", status: "PENDING" },
@@ -173,11 +146,8 @@ export async function registerDirectEntry(
 
     // Tree placement is structural bookkeeping, independent of payment
     // status — see src/lib/tree/placement.ts. A Direct Entry member with no
-    // sponsor becomes the root of their own subtree (List A on the admin
-    // Matching Member page) — unless the admin turned on auto match, in which
-    // case they go straight into the first List B member's vacant slot.
-    await placeDirectEntryMember(user.id);
-    if (availableToDonateBlood) await grantBloodDonorOptInBonusPoints(user.id);
+    // sponsor becomes the root of their own subtree.
+    await placeAsNewRoot(user.id);
   } catch (error) {
     if (isDuplicateAccountError(error)) {
       return {
@@ -190,30 +160,12 @@ export async function registerDirectEntry(
     throw error;
   }
 
-  return finishSelfRegistration(registeredUser, password, orderId);
-}
-
-/**
- * After a Direct or Referral Entry: send the welcome email, then either sign the
- * new person in (they registered themselves) or — when a member is already
- * signed in and registered someone else from their menu — keep that member
- * signed in and show them the new order with its share details.
- */
-async function finishSelfRegistration(
-  registeredUser: Parameters<typeof autoLoginUser>[0] | null,
-  password: string,
-  orderId: string,
-): Promise<never> {
-  // If the session can't be read, behave as before (sign the new person in).
-  const current = await getServerSession(authOptions).catch(() => null);
   if (registeredUser) {
     await sendWelcomeEmail({ to: registeredUser.email, name: registeredUser.name, memberId: registeredUser.memberId, password });
-    if (current && current.user.id !== registeredUser.id) {
-      redirect(`/orders/${orderId}?registered=1`);
-    }
     await autoLoginUser(registeredUser);
   }
-  redirect(`/orders/${orderId}?registered=1`);
+
+  redirect(`/orders/${orderId}`);
 }
 
 export async function lookupReferrer(
@@ -255,8 +207,6 @@ export async function registerReferralEntry(
     dateOfBirth,
     gender,
     city,
-    bloodGroup,
-    availableToDonateBlood,
     showPhotoToOthers,
     showOnlineStatus,
     chatReachability,
@@ -285,7 +235,6 @@ export async function registerReferralEntry(
 
   const passwordHash = await bcrypt.hash(password, 12);
   const amount = await getRegistrationOrderAmountInr();
-  const initialStatus = await getNewMemberStatus();
 
   let orderId: string;
   let registeredUser:
@@ -302,22 +251,12 @@ export async function registerReferralEntry(
       email,
       mobile,
       passwordHash,
-      ...newAccountPhotoFields(photoResult.photoUrl, gender),
+      photoUrl: photoResult.photoUrl,
       role: "MEMBER",
-      status: initialStatus,
+      status: "PENDING",
       consentAcceptedAt: new Date(),
       profile: {
-        create: {
-          referralCode: memberId,
-          dateOfBirth,
-          gender,
-          city,
-          bloodGroup,
-          availableToDonateBlood,
-          showPhotoToOthers,
-          showOnlineStatus,
-          chatReachability,
-        },
+        create: { referralCode: memberId, dateOfBirth, gender, city, showPhotoToOthers, showOnlineStatus, chatReachability },
       },
       registrations: {
         create: { method: "REFERRAL_ENTRY", status: "PENDING", sponsorId: referrer.id },
@@ -348,8 +287,6 @@ export async function registerReferralEntry(
     await grantDirectRegistrationSilverPoints(newPlacement.id);
     await grantGoldenRowCompletionPoint(newPlacement.id);
     await grantNineTierJourneySilverPoints(newPlacement.id);
-    await grantNineTierJourneyBonusPoints(newPlacement.id);
-    if (availableToDonateBlood) await grantBloodDonorOptInBonusPoints(user.id);
   } catch (error) {
     if (isDuplicateAccountError(error)) {
       await recordDuplicateReferralAttempt(referralCode, email, mobile);
@@ -363,19 +300,19 @@ export async function registerReferralEntry(
     throw error;
   }
 
-  return finishSelfRegistration(registeredUser, password, orderId);
+  if (registeredUser) {
+    await sendWelcomeEmail({ to: registeredUser.email, name: registeredUser.name, memberId: registeredUser.memberId, password });
+    await autoLoginUser(registeredUser);
+  }
+
+  redirect(`/orders/${orderId}`);
 }
 
 export type ReEntryTarget = { placementId: string } | { memberId: string } | null;
 
-export async function createReRegistrationOrder(target: ReEntryTarget, bonusMobile: string): Promise<ActionState> {
+export async function createReRegistrationOrder(target: ReEntryTarget): Promise<ActionState> {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login?callbackUrl=/dashboard/register/re-registration");
-
-  const mobile = bonusMobile.trim();
-  if (!/^\d{10,15}$/.test(mobile)) {
-    return { status: "error", error: "Enter a valid mobile number (10–15 digits) for bonus points." };
-  }
 
   const existingRegistration = await prisma.registration.findFirst({
     where: { userId: session.user.id },
@@ -425,7 +362,6 @@ export async function createReRegistrationOrder(target: ReEntryTarget, bonusMobi
       amount,
       purpose: "REGISTRATION_RE",
       status: "CREATED",
-      bonusMobile: mobile,
       registration: { connect: { id: registration.id } },
     },
   });
@@ -473,7 +409,6 @@ export async function registerMemberCreated(
   const { customerName, customerEmail, customerMobile, customerDateOfBirth, customerGender, customerCity, initialPassword } = parsed.data;
   const passwordHash = await bcrypt.hash(initialPassword, 12);
   const amount = await getRegistrationOrderAmountInr();
-  const initialStatus = await getNewMemberStatus();
 
   let orderId: string;
   let registeredUser: { email: string; name: string; memberId: string } | null = null;
@@ -484,9 +419,9 @@ export async function registerMemberCreated(
       email: customerEmail,
       mobile: customerMobile,
       passwordHash,
-      ...newAccountPhotoFields(photoResult.photoUrl, customerGender),
+      photoUrl: photoResult.photoUrl,
       role: "CUSTOMER",
-      status: initialStatus,
+      status: "PENDING",
       consentAcceptedAt: new Date(),
       profile: {
         create: {
@@ -535,5 +470,5 @@ export async function registerMemberCreated(
     await sendWelcomeEmail({ to: registeredUser.email, name: registeredUser.name, memberId: registeredUser.memberId, password: initialPassword });
   }
 
-  redirect(`/orders/${orderId}?share=1&registered=1`);
+  redirect(`/orders/${orderId}?share=1`);
 }

@@ -10,8 +10,6 @@ export type MemberSummaryStats = {
   silverPoints: number;
   silverPendingPoints: number;
   bonusPoints: number;
-  /** Bonus Points summed across the member's account and all re-entry registrations (lib/points/total-bonus). */
-  totalBonusPoints: number;
   goldenPoints: number;
   starLabel: string;
   levelLabel: string;
@@ -33,7 +31,7 @@ export function MemberSummaryCard({
   legColumns?: 1 | 3;
   viewerUserId?: string;
 }) {
-  const totalPoints = stats.silverPoints + stats.totalBonusPoints + stats.goldenPoints;
+  const totalPoints = stats.silverPoints + stats.bonusPoints + stats.goldenPoints;
 
   return (
     <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
@@ -93,12 +91,12 @@ export function MemberSummaryCard({
 
       <div
         className="mt-2 rounded-lg border border-amber-100 bg-amber-50/60 px-3 py-2 text-sm text-navy-700"
-        title="Bonus Points summed across your account and every re-entry registration you hold."
+        title="Your account's Bonus Points plus any re-entry registration under it."
       >
-        <span className="font-medium text-navy-900">{stats.totalBonusPoints}</span> Accumulated Bonus Points
+        <span className="font-medium text-navy-900">{stats.bonusPoints}</span> Accumulated Bonus Points
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="flex items-center gap-2 rounded-lg border border-navy-100 p-2.5 text-xs text-navy-700">
           <Star size={15} className="shrink-0 text-amber-500" />
           <span>

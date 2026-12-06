@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { useActionState } from "react";
-import { UserPlus } from "lucide-react";
 import { registerCricketTeamAction } from "@/app/actions/cricket";
 import { initialCricketActionState } from "@/lib/cricket-action-state";
 import { SQUAD_SIZE, PLAYING_ROLES } from "@/lib/cricket";
 import { Button } from "@/components/ui/button";
-import { TextField, FileField, FieldError } from "@/components/cricket/cricket-form-fields";
 
 // Local copy of the age calculation — src/lib/cricket.ts imports the Prisma
 // client, which can't be bundled into client components.
@@ -24,19 +22,6 @@ function calculateAge(dateOfBirth: string): number | null {
 
 export function CricketTeamForm() {
   const [state, formAction, pending] = useActionState(registerCricketTeamAction, initialCricketActionState);
-  const [open, setOpen] = useState(false);
-
-  if (!open && state.status === "idle") {
-    return (
-      <div className="rounded-2xl border border-dashed border-navy-200 bg-white p-8 text-center">
-        <p className="text-sm text-navy-600">Ready to enter the tournament? Register your 15-member squad.</p>
-        <Button size="lg" className="mt-4" onClick={() => setOpen(true)}>
-          <UserPlus size={16} className="mr-1.5" />
-          Add Team
-        </Button>
-      </div>
-    );
-  }
 
   if (state.status === "success") {
     return (
@@ -56,60 +41,40 @@ export function CricketTeamForm() {
 
   return (
     <form key={formKey} action={formAction} className="space-y-6">
-      {state.status === "error" && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          Please re-select any files below — they aren&apos;t kept after a validation error.
-        </p>
-      )}
-
-      <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-navy-900">Manager, captain &amp; vice-captain</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <TextField label="Manager name" name="managerName" defaultValue={values?.managerName} errors={fieldErrors?.managerName} />
-          <TextField
-            label="Manager mobile"
-            name="managerMobile"
-            inputMode="numeric"
-            defaultValue={values?.managerMobile}
-            errors={fieldErrors?.managerMobile}
-          />
-          <TextField label="Captain name" name="captainName" defaultValue={values?.captainName} errors={fieldErrors?.captainName} />
-          <TextField
-            label="Captain mobile"
-            name="captainMobile"
-            inputMode="numeric"
-            defaultValue={values?.captainMobile}
-            errors={fieldErrors?.captainMobile}
-          />
-          <TextField
-            label="Vice-captain name"
-            name="viceCaptainName"
-            defaultValue={values?.viceCaptainName}
-            errors={fieldErrors?.viceCaptainName}
-          />
-          <TextField
-            label="Vice-captain mobile"
-            name="viceCaptainMobile"
-            inputMode="numeric"
-            defaultValue={values?.viceCaptainMobile}
-            errors={fieldErrors?.viceCaptainMobile}
-          />
-        </div>
+      <div className="max-w-sm">
+        <label htmlFor="teamName" className="block text-sm font-medium text-navy-800">
+          Team name
+        </label>
+        <input
+          id="teamName"
+          name="teamName"
+          required
+          defaultValue={values?.teamName ?? ""}
+          className="mt-1 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        />
+        <FieldError messages={fieldErrors?.teamName} />
       </div>
 
-      <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-navy-900">Team details</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <TextField label="Team name" name="teamName" defaultValue={values?.teamName} errors={fieldErrors?.teamName} />
-          <FileField label="Team logo" name="logo" errors={fieldErrors?.logo} />
-          <TextField label="Team owner name" name="ownerName" defaultValue={values?.ownerName} errors={fieldErrors?.ownerName} />
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        {Array.from({ length: SQUAD_SIZE }, (_, i) => i + 1).map((n) => (
-          <PlayerCard key={n} index={n} values={values} fieldErrors={fieldErrors} />
-        ))}
+      <div className="overflow-x-auto rounded-xl border border-navy-100">
+        <table className="w-full min-w-[920px] text-sm">
+          <thead className="bg-navy-50 text-left text-navy-500">
+            <tr>
+              <th className="px-3 py-2 font-medium">#</th>
+              <th className="px-3 py-2 font-medium">Player name*</th>
+              <th className="px-3 py-2 font-medium">Nickname</th>
+              <th className="px-3 py-2 font-medium">City*</th>
+              <th className="px-3 py-2 font-medium">Date of Birth*</th>
+              <th className="px-3 py-2 font-medium">Age</th>
+              <th className="px-3 py-2 font-medium">Mobile number*</th>
+              <th className="px-3 py-2 font-medium">Playing role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: SQUAD_SIZE }, (_, i) => i + 1).map((n) => (
+              <PlayerRow key={n} index={n} values={values} fieldErrors={fieldErrors} />
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {state.status === "error" && !fieldErrors && <p className="text-sm text-red-600">{state.error}</p>}
@@ -124,7 +89,7 @@ export function CricketTeamForm() {
   );
 }
 
-function PlayerCard({
+function PlayerRow({
   index: n,
   values,
   fieldErrors,
@@ -135,78 +100,88 @@ function PlayerCard({
 }) {
   const [dateOfBirth, setDateOfBirth] = useState(values?.[`dateOfBirth_${n}`] ?? "");
   const age = dateOfBirth ? calculateAge(dateOfBirth) : null;
-  const playerErrors = fieldErrors?.[`player_${n}`];
 
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
-      <h3 className="text-sm font-semibold text-navy-900">Player {n}</h3>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <TextField
-          label="Full name"
+    <tr className="border-t border-navy-100 align-top">
+      <td className="px-3 py-2 font-medium text-navy-500">{n}</td>
+      <td className="px-3 py-2">
+        <input
           name={`name_${n}`}
-          defaultValue={values?.[`name_${n}`]}
+          required
           placeholder="Full name"
+          defaultValue={values?.[`name_${n}`] ?? ""}
+          className="w-full rounded-lg border border-navy-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         />
-        <TextField
-          label="Nickname (optional)"
+        <FieldError messages={fieldErrors?.[`player_${n}`]} />
+      </td>
+      <td className="px-3 py-2">
+        <input
           name={`nickname_${n}`}
-          defaultValue={values?.[`nickname_${n}`]}
           placeholder="Optional"
-          required={false}
+          defaultValue={values?.[`nickname_${n}`] ?? ""}
+          className="w-28 rounded-lg border border-navy-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         />
-        <TextField label="City" name={`city_${n}`} defaultValue={values?.[`city_${n}`]} placeholder="City" />
-
-        <div>
-          <label htmlFor={`dateOfBirth_${n}`} className="block text-sm font-medium text-navy-800">
-            Date of birth
-          </label>
-          <input
-            id={`dateOfBirth_${n}`}
-            name={`dateOfBirth_${n}`}
-            type="date"
-            required
-            value={dateOfBirth}
-            onChange={(e) => setDateOfBirth(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-navy-200 px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-          <p className="mt-1 text-xs text-navy-500">Age: {age ?? "—"}</p>
-        </div>
-
-        <TextField
-          label="Mobile number"
+      </td>
+      <td className="px-3 py-2">
+        <input
+          name={`city_${n}`}
+          required
+          placeholder="City"
+          defaultValue={values?.[`city_${n}`] ?? ""}
+          className="w-28 rounded-lg border border-navy-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        />
+      </td>
+      <td className="px-3 py-2">
+        <input
+          name={`dateOfBirth_${n}`}
+          type="date"
+          required
+          value={dateOfBirth}
+          onChange={(e) => setDateOfBirth(e.target.value)}
+          className="w-40 rounded-lg border border-navy-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        />
+      </td>
+      <td className="px-3 py-2 text-navy-700">{age ?? "—"}</td>
+      <td className="px-3 py-2">
+        <input
           name={`mobile_${n}`}
           inputMode="numeric"
           placeholder="98XXXXXXXX"
-          defaultValue={values?.[`mobile_${n}`]}
+          required
+          defaultValue={values?.[`mobile_${n}`] ?? ""}
+          className="w-36 rounded-lg border border-navy-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         />
-
-        <div>
-          <label htmlFor={`role_${n}`} className="block text-sm font-medium text-navy-800">
-            Playing role
-          </label>
-          <select
-            id={`role_${n}`}
-            name={`role_${n}`}
-            required
-            defaultValue={values?.[`role_${n}`] ?? ""}
-            className="mt-1.5 w-full rounded-lg border border-navy-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          >
-            <option value="" disabled>
-              Select...
+      </td>
+      <td className="px-3 py-2">
+        <select
+          name={`role_${n}`}
+          required
+          defaultValue={values?.[`role_${n}`] ?? ""}
+          className="w-40 rounded-lg border border-navy-200 bg-white px-2.5 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          <option value="" disabled>
+            Select...
+          </option>
+          {PLAYING_ROLES.map((role) => (
+            <option key={role} value={role}>
+              {role}
             </option>
-            {PLAYING_ROLES.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <FileField label="Player photo" name={`photo_${n}`} accept="image/jpeg,image/png,image/webp" />
-        <FileField label="Player ID proof" name={`idProof_${n}`} accept="image/jpeg,image/png,image/webp,application/pdf" />
-      </div>
-      <FieldError messages={playerErrors} />
-    </div>
+          ))}
+        </select>
+      </td>
+    </tr>
   );
 }
 
+function FieldError({ messages }: { messages?: string[] }) {
+  if (!messages?.length) return null;
+  return (
+    <p className="mt-1 text-xs text-red-600">
+      {messages.map((m) => (
+        <span key={m} className="block">
+          {m}
+        </span>
+      ))}
+    </p>
+  );
+}

@@ -10,8 +10,6 @@ import {
   Scale,
   Tags,
   MessageSquareReply,
-  MessageSquareHeart,
-  Loader,
   ArrowRight,
 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
@@ -49,11 +47,9 @@ export default async function SupportManagementPage() {
         <HubCard href="/admin/tickets/all" icon={LifeBuoy} color="blue" title="Member Support Tickets" description="Every ticket raised by a member, newest first." />
         <HubCard href="/admin/tickets/all?type=COMPLAINT&status=OPEN&recent=true" icon={AlertTriangle} color="rose" title="New Complaints" description="Complaints opened in the last 2 days, not yet actioned." />
         <HubCard href="/admin/tickets/all?status=ACTIVE" icon={Hourglass} color="amber" title="Open Tickets" description="Every ticket that's still open or in progress." />
-        <HubCard href="/admin/tickets/all?status=IN_PROGRESS" icon={Loader} color="blue" title="In Progress" description="Tickets an admin is currently working on." />
         <HubCard href="/admin/tickets/all?status=RESOLVED" icon={CheckCircle2} color="green" title="Resolved Tickets" description="Tickets marked resolved." />
         <HubCard href="/admin/tickets/all?type=QUERY" icon={HelpCircle} color="indigo" title="Member Queries" description="Tickets the member tagged as a general query." />
         <HubCard href="/admin/tickets/all?type=DISPUTE" icon={Scale} color="purple" title="Dispute Management" description="Tickets the member tagged as a dispute." />
-        <HubCard href="/admin/tickets/all?type=FEEDBACK" icon={MessageSquareHeart} color="amber" title="Feedback" description="Feedback members have shared about the service." />
         <HubCard href="/admin/tickets/categories" icon={Tags} color="teal" title="Support Categories" description="Manage the category list members can tag their ticket with." />
         <HubCard href="/admin/tickets/admin-replies" icon={MessageSquareReply} color="pink" title="Admin Replies" description="Every reply an admin has sent, across all tickets." />
       </div>

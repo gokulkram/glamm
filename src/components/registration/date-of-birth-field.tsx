@@ -42,25 +42,22 @@ export function DateOfBirthField({
     <div>
       <input type="hidden" name={dobFieldName} value={effectiveDob} />
 
-      {/* h-5 keeps this row the same height as a plain label, so the input lines up with a field beside it */}
-      <div className="flex h-5 items-center justify-between gap-2">
-        <label className="block whitespace-nowrap text-sm font-medium text-navy-800">
+      <div className="flex items-center justify-between">
+        <label className="block text-sm font-medium text-navy-800">
           {mode === "dob" ? "Date of birth" : "Age"}
         </label>
-        <div className="flex shrink-0 overflow-hidden rounded-full border border-navy-200 text-[11px] font-medium leading-none">
+        <div className="flex overflow-hidden rounded-full border border-navy-200 text-[11px] font-medium">
           <button
             type="button"
             onClick={() => setMode("dob")}
-            title="Enter date of birth"
-            className={`px-2 py-0.5 ${mode === "dob" ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"}`}
+            className={`px-2.5 py-1 ${mode === "dob" ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"}`}
           >
-            DOB
+            Date of birth
           </button>
           <button
             type="button"
             onClick={() => setMode("age")}
-            title="Enter age instead"
-            className={`px-2 py-0.5 ${mode === "age" ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"}`}
+            className={`px-2.5 py-1 ${mode === "age" ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"}`}
           >
             Age
           </button>

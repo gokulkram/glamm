@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { markOrderPaid } from "@/lib/payments/activate-order";
-import { canPayOrder } from "@/lib/payments/can-pay";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { logAdminAction } from "@/lib/admin/audit";
 
@@ -36,7 +35,7 @@ export async function confirmUpiSelfReportedPayment(
   if (!limit.allowed) return { ok: false, error: "Too many attempts. Try again shortly." };
 
   const order = await prisma.order.findUnique({ where: { id: orderId } });
-  if (!order || !(await canPayOrder(order.id, session.user.id))) {
+  if (!order || order.userId !== session.user.id) {
     return { ok: false, error: "Order not found." };
   }
   if (order.status === "PAID") return { ok: true };

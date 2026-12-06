@@ -2,9 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 export const BONUS_BANK_DETAILS_RULE_CODE = "BONUS_BANK_DETAILS_COMPLETE";
 export const BONUS_ONLINE_PAYMENT_RULE_CODE = "BONUS_ONLINE_PAYMENT";
-export const BONUS_REGISTRATION_PAYMENT_RULE_CODE = "BONUS_REGISTRATION_PAYMENT";
 export const BONUS_BLOOD_DONATION_RULE_CODE = "BONUS_BLOOD_DONATION";
-export const BONUS_BLOOD_DONOR_OPT_IN_RULE_CODE = "BONUS_BLOOD_DONOR_OPT_IN";
 
 function readPoints(config: unknown, fallback: number): number {
   const c = config as { points?: number } | null;
@@ -99,42 +97,6 @@ export async function grantOnlinePaymentBonusPoints(orderId: string, userId: str
 }
 
 /**
- * Awards Bonus Points per the BONUS_REGISTRATION_PAYMENT reward rule — a
- * no-op unless an admin has enabled it. Fires once per registration order
- * the moment it's marked PAID. Always credits the order's own owner —
- * never a phone-number lookup, which could be typo'd or point at the wrong
- * account (same rule as the UPI self-reported bonus). Idempotent on the
- * order id, so it's safe even if payment confirmation is ever retried.
- * Entries are created APPROVED and count toward the balance immediately —
- * consistent with the other bonus rules here. Never throws: a
- * reward-bookkeeping failure must never break payment handling.
- */
-export async function grantRegistrationPaymentBonusPoints(orderId: string, userId: string): Promise<void> {
-  try {
-    const rule = await prisma.rewardRule.findUnique({ where: { code: BONUS_REGISTRATION_PAYMENT_RULE_CODE } });
-    if (!rule?.isEnabled) return;
-
-    const existing = await prisma.bonusPointLedger.findFirst({
-      where: { sourceType: "REGISTRATION_PAYMENT", sourceId: orderId },
-    });
-    if (existing) return;
-
-    await prisma.bonusPointLedger.create({
-      data: {
-        userId,
-        points: readPoints(rule.config, 3),
-        reason: "Paid for your registration.",
-        sourceType: "REGISTRATION_PAYMENT",
-        sourceId: orderId,
-        status: "APPROVED",
-      },
-    });
-  } catch (error) {
-    console.error("grantRegistrationPaymentBonusPoints failed:", error);
-  }
-}
-
-/**
  * Awards Bonus Points per the BONUS_BLOOD_DONATION reward rule — a no-op
  * unless an admin has enabled it. Fires once per BloodDonationResponse the
  * moment the requesting member marks it DONATED (never on OFFERED or
@@ -165,48 +127,5 @@ export async function grantBloodDonationBonusPoints(donorId: string, donationRes
     });
   } catch (error) {
     console.error("grantBloodDonationBonusPoints failed:", error);
-  }
-}
-
-/**
- * Awards Bonus Points per the BONUS_BLOOD_DONOR_OPT_IN reward rule — a
- * no-op unless an admin has enabled it. Fires the first time a member's
- * profile shows availableToDonateBlood = true — whether that happened at
- * registration (see src/app/actions/registration.ts) or later by toggling
- * it on from the Blood Bank page (see src/app/actions/blood-bank.ts).
- * Idempotent on the ledger itself; never fires twice for the same member,
- * even if they turn it off and on again. Entries are created APPROVED and
- * count toward the balance immediately, consistent with the other bonus
- * rules here. Never throws: a reward-bookkeeping failure must never break
- * registration or the Blood Bank toggle.
- */
-export async function grantBloodDonorOptInBonusPoints(userId: string): Promise<void> {
-  try {
-    const rule = await prisma.rewardRule.findUnique({ where: { code: BONUS_BLOOD_DONOR_OPT_IN_RULE_CODE } });
-    if (!rule?.isEnabled) return;
-
-    const profile = await prisma.memberProfile.findUnique({
-      where: { userId },
-      select: { availableToDonateBlood: true },
-    });
-    if (!profile?.availableToDonateBlood) return;
-
-    const alreadyGranted = await prisma.bonusPointLedger.findFirst({
-      where: { userId, sourceType: "BLOOD_DONOR_OPT_IN" },
-    });
-    if (alreadyGranted) return;
-
-    await prisma.bonusPointLedger.create({
-      data: {
-        userId,
-        points: readPoints(rule.config, 5),
-        reason: "Opted in as an available blood donor.",
-        sourceType: "BLOOD_DONOR_OPT_IN",
-        sourceId: userId,
-        status: "APPROVED",
-      },
-    });
-  } catch (error) {
-    console.error("grantBloodDonorOptInBonusPoints failed:", error);
   }
 }

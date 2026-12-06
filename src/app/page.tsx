@@ -19,7 +19,7 @@ export default function HomePage() {
 
       <div className="mx-auto w-full max-w-3xl text-center animate-slide-up">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo.png" alt="Digital Product Hub" className="mx-auto h-24 w-auto rounded-xl shadow-[0_8px_24px_rgba(15,23,42,0.25)]" />
+        <img src="/brand/logo.png" alt="Digital Product Hub" className="mx-auto h-24 w-auto" />
         <h1 className="text-gradient mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
           Welcome
         </h1>

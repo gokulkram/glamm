@@ -17,11 +17,8 @@ import {
   updateProfilePhoto,
   updatePrivacySettings,
   changeOwnPassword,
-  updateNomineeDetails,
 } from "@/app/actions/profile";
 import { initialProfileActionState } from "@/lib/profile-action-state";
-import { approvePhoto, rejectPhoto } from "@/app/actions/photo-approval";
-import { deleteMemberPhoto } from "@/lib/public-storage";
 
 const mockedGetServerSession = getServerSession as unknown as ReturnType<typeof vi.fn>;
 
@@ -60,15 +57,13 @@ describe("member profile actions", () => {
   });
 
   afterAll(async () => {
-    await prisma.notification.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
-    await prisma.adminAuditLog.deleteMany({ where: { actor: { email: { contains: EMAIL_FILTER } } } });
     await prisma.bonusPointLedger.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.memberProfile.deleteMany({ where: { user: { email: { contains: EMAIL_FILTER } } } });
     await prisma.user.deleteMany({ where: { email: { contains: EMAIL_FILTER } } });
     await prisma.$disconnect();
   });
 
-  it("updates personal detail fields, but never the name — that's locked", async () => {
+  it("updates name and personal detail fields", async () => {
     const result = await updatePersonalInfo(
       initialProfileActionState,
       fd({
@@ -89,7 +84,7 @@ describe("member profile actions", () => {
       where: { id: userId },
       include: { profile: true },
     });
-    expect(updated.name).toBe("Profile Tester");
+    expect(updated.name).toBe("Updated Name");
     expect(updated.profile?.city).toBe("Coimbatore");
     expect(updated.profile?.dateOfBirth?.toISOString().slice(0, 10)).toBe("1990-05-15");
   });
@@ -107,6 +102,11 @@ describe("member profile actions", () => {
     expect(updated.hobbies).toBe("Reading, cycling");
     expect(updated.familyDetails).toBe("Spouse: none");
     expect(updated.sportsDetails).toBe("Badminton");
+  });
+
+  it("rejects an update with a too-short name", async () => {
+    const result = await updatePersonalInfo(initialProfileActionState, fd({ name: "A" }));
+    expect(result.status).toBe("error");
   });
 
   it("updates bank details", async () => {
@@ -212,18 +212,15 @@ describe("member profile actions", () => {
     expect(result.status).toBe("error");
   });
 
-  it("holds a new photo for approval, keeping the visible photo unchanged; a second upload replaces the pending one", async () => {
-    const before = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-
+  it("saves a valid photo and updates the user's photoUrl, replacing the old one", async () => {
     const f1 = new FormData();
     f1.set("photo", new File(["first-photo-bytes"], "first.jpg", { type: "image/jpeg" }));
     const result1 = await updateProfilePhoto(initialProfileActionState, f1);
     expect(result1.status).toBe("success");
 
     const afterFirst = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    expect(afterFirst.photoUrl).toBe(before.photoUrl);
-    expect(afterFirst.pendingPhotoUrl).toMatch(/^\/member-photos\/.+\.jpg$/);
-    expect(afterFirst.photoSubmittedAt).toBeInstanceOf(Date);
+    expect(afterFirst.photoUrl).toMatch(/^\/member-photos\/.+\.jpg$/);
+    const firstPhotoUrl = afterFirst.photoUrl;
 
     const f2 = new FormData();
     f2.set("photo", new File(["second-photo-bytes"], "second.png", { type: "image/png" }));
@@ -231,62 +228,7 @@ describe("member profile actions", () => {
     expect(result2.status).toBe("success");
 
     const afterSecond = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    expect(afterSecond.photoUrl).toBe(before.photoUrl);
-    expect(afterSecond.pendingPhotoUrl).toMatch(/^\/member-photos\/.+\.png$/);
-    expect(afterSecond.pendingPhotoUrl).not.toBe(afterFirst.pendingPhotoUrl);
-  });
-
-  it("saves nominee details from My Profile", async () => {
-    const result = await updateNomineeDetails(
-      initialProfileActionState,
-      fd({ nomineeName: "Lakshmi Devi", nomineeRelationship: "Mother", nomineeDateOfBirth: "1965-07-20" }),
-    );
-    expect(result.status).toBe("success");
-    const profile = await prisma.memberProfile.findUniqueOrThrow({ where: { userId } });
-    expect(profile.nomineeName).toBe("Lakshmi Devi");
-    expect(profile.nomineeRelationship).toBe("Mother");
-    expect(profile.nomineeDateOfBirth?.toISOString().slice(0, 10)).toBe("1965-07-20");
-  });
-
-  it("rejects a nominee with a name but no relationship", async () => {
-    const result = await updateNomineeDetails(initialProfileActionState, fd({ nomineeName: "Somebody" }));
-    expect(result.status).toBe("error");
-  });
-
-  it("uses the gender placeholder while no photo is approved", async () => {
-    await prisma.user.update({ where: { id: userId }, data: { photoUrl: null } });
-    await updatePersonalInfo(initialProfileActionState, fd({ gender: "Male" }));
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    expect(user.photoUrl).toBe("/avatars/male.svg");
-  });
-
-  it("an admin approving the pending photo makes it the visible photo", async () => {
-    mockedGetServerSession.mockResolvedValueOnce({ user: { id: userId, role: "SUPER_ADMIN" } });
-    const pending = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).pendingPhotoUrl;
-
-    const result = await approvePhoto(userId, "PROFILE");
-    expect(result.ok).toBe(true);
-
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    expect(user.photoUrl).toBe(pending);
-    expect(user.pendingPhotoUrl).toBeNull();
-  });
-
-  it("an admin rejecting a pending photo keeps the approved photo and records the reason", async () => {
-    const f = new FormData();
-    f.set("photo", new File(["third-photo-bytes"], "third.jpg", { type: "image/jpeg" }));
-    await updateProfilePhoto(initialProfileActionState, f);
-    const approved = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).photoUrl;
-
-    mockedGetServerSession.mockResolvedValueOnce({ user: { id: userId, role: "SUPER_ADMIN" } });
-    const result = await rejectPhoto(userId, "PROFILE", "Face not visible.");
-    expect(result.ok).toBe(true);
-
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    expect(user.photoUrl).toBe(approved);
-    expect(user.pendingPhotoUrl).toBeNull();
-    expect(user.photoRejectionReason).toBe("Face not visible.");
-
-    await deleteMemberPhoto(user.photoUrl);
+    expect(afterSecond.photoUrl).toMatch(/^\/member-photos\/.+\.png$/);
+    expect(afterSecond.photoUrl).not.toBe(firstPhotoUrl);
   });
 });

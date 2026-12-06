@@ -30,8 +30,7 @@ export default async function BankAccountVerificationPage() {
       </p>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-navy-100">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-2 font-medium">Member</th>
@@ -65,8 +64,7 @@ export default async function BankAccountVerificationPage() {
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
     </div>
   );

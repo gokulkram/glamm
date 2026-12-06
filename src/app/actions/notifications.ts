@@ -2,14 +2,9 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import {
-  getRecentNotifications,
-  getUnreadNotificationCount,
-  markAllNotificationsRead,
-  notificationLink,
-} from "@/lib/notifications";
+import { getRecentNotifications, getUnreadNotificationCount, markAllNotificationsRead } from "@/lib/notifications";
 
-type NotificationItem = { id: string; title: string; message: string; link: string | null; createdAt: string; read: boolean };
+type NotificationItem = { id: string; title: string; message: string; createdAt: string; read: boolean };
 
 export async function getNotificationsAction(): Promise<
   { ok: true; notifications: NotificationItem[]; unreadCount: number } | { ok: false; error: string }
@@ -28,7 +23,6 @@ export async function getNotificationsAction(): Promise<
       id: n.id,
       title: n.title,
       message: n.message,
-      link: notificationLink(n),
       createdAt: n.createdAt.toISOString(),
       read: n.readAt !== null,
     })),

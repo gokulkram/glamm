@@ -5,7 +5,6 @@ import { z } from "zod";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
-import { deactivateExpiredUnpaidRegistrations } from "@/lib/waiting-payment";
 
 /** Best-effort — never let login-history logging break a real sign-in. */
 async function recordLoginEvent(userId: string, ip: string) {
@@ -61,9 +60,6 @@ export const authOptions: AuthOptions = {
           await recordFailedLoginAttempt(identifier, ip, "RATE_LIMITED");
           throw new Error("Too many login attempts. Try again in a few minutes.");
         }
-
-        // Unpaid registrations past their 30 days are deactivated before anyone signs in.
-        await deactivateExpiredUnpaidRegistrations().catch(() => []);
 
         const user = await prisma.user.findFirst({
           where: {

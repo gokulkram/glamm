@@ -15,20 +15,6 @@ async function main() {
     select: { photoUrl: true },
   });
 
-  // Points earned because of the dummies (by anyone), and points the dummies themselves hold.
-  const placementIds = (
-    await prisma.treePlacement.findMany({ where: { user: { email: { contains: emailFilter } } }, select: { id: true } })
-  ).map((p) => p.id);
-  const pointsWhere = {
-    OR: [{ sourceId: { in: placementIds } }, { user: { email: { contains: emailFilter } } }],
-  };
-  const [s, b, g] = await Promise.all([
-    prisma.silverPointLedger.deleteMany({ where: pointsWhere }),
-    prisma.bonusPointLedger.deleteMany({ where: pointsWhere }),
-    prisma.goldenPointLedger.deleteMany({ where: pointsWhere }),
-  ]);
-  console.log(`Removed point entries — silver ${s.count}, bonus ${b.count}, golden ${g.count}.`);
-
   await prisma.referralRelationship.deleteMany({ where: { referee: { email: { contains: emailFilter } } } });
   await prisma.treePlacement.deleteMany({ where: { user: { email: { contains: emailFilter } } } });
   await prisma.registration.deleteMany({ where: { user: { email: { contains: emailFilter } } } });

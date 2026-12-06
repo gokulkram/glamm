@@ -9,22 +9,6 @@ import {
   respondToFriendRequest,
   getChatContacts,
   getPendingIncomingCount,
-  removeFriend,
-  blockUser,
-  unblockUser,
-  getBlockedUsers,
-  editMessage,
-  deleteMessageForEveryone,
-  toggleReaction,
-  toggleStar,
-  getStarredMessages,
-  togglePin,
-  forwardMessage,
-  setTyping,
-  archiveConversation,
-  unarchiveConversation,
-  getConversationList,
-  searchMessages,
   type ChatContact,
 } from "@/lib/chat";
 import { validateChatImage, validateChatVoice } from "@/lib/upload-validation";
@@ -33,16 +17,12 @@ import { createFriendList, deleteFriendList, addToFriendList, removeFromFriendLi
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
-export async function sendChatMessage(
-  receiverId: string,
-  body: string,
-  replyToId?: string | null,
-): Promise<ActionResult> {
+export async function sendChatMessage(receiverId: string, body: string): Promise<ActionResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { ok: false, error: "You must be logged in." };
 
   try {
-    await sendMessage(session.user.id, receiverId, body, replyToId);
+    await sendMessage(session.user.id, receiverId, body);
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Could not send message." };
@@ -181,196 +161,5 @@ export async function removeFromFriendListAction(listId: string, friendUserId: s
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Could not remove from list." };
-  }
-}
-
-export async function removeFriendAction(otherUserId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await removeFriend(session.user.id, otherUserId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not remove friend." };
-  }
-}
-
-export async function blockUserAction(targetId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await blockUser(session.user.id, targetId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not block this member." };
-  }
-}
-
-export async function unblockUserAction(targetId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await unblockUser(session.user.id, targetId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not unblock this member." };
-  }
-}
-
-export async function getBlockedUsersAction(): Promise<
-  { ok: true; blocked: Awaited<ReturnType<typeof getBlockedUsers>> } | { ok: false; error: string }
-> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  const blocked = await getBlockedUsers(session.user.id);
-  return { ok: true, blocked };
-}
-
-export async function editMessageAction(messageId: string, body: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await editMessage(session.user.id, messageId, body);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not edit message." };
-  }
-}
-
-export async function deleteMessageAction(messageId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await deleteMessageForEveryone(session.user.id, messageId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not delete message." };
-  }
-}
-
-export async function reactToMessageAction(messageId: string, emoji: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await toggleReaction(session.user.id, messageId, emoji);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not react to message." };
-  }
-}
-
-export async function toggleStarAction(messageId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await toggleStar(session.user.id, messageId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not star message." };
-  }
-}
-
-export async function getStarredMessagesAction(): Promise<
-  { ok: true; messages: Awaited<ReturnType<typeof getStarredMessages>> } | { ok: false; error: string }
-> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  const messages = await getStarredMessages(session.user.id);
-  return { ok: true, messages };
-}
-
-export async function togglePinAction(messageId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await togglePin(session.user.id, messageId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not pin message." };
-  }
-}
-
-export async function forwardMessageAction(toUserId: string, messageId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await forwardMessage(session.user.id, toUserId, messageId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not forward message." };
-  }
-}
-
-export async function setTypingAction(receiverId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await setTyping(session.user.id, receiverId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not update typing status." };
-  }
-}
-
-export async function archiveConversationAction(otherUserId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await archiveConversation(session.user.id, otherUserId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not archive conversation." };
-  }
-}
-
-export async function unarchiveConversationAction(otherUserId: string): Promise<ActionResult> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    await unarchiveConversation(session.user.id, otherUserId);
-    return { ok: true };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not unarchive conversation." };
-  }
-}
-
-export async function getConversationListAction(): Promise<
-  { ok: true; conversations: Awaited<ReturnType<typeof getConversationList>> } | { ok: false; error: string }
-> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  const conversations = await getConversationList(session.user.id);
-  return { ok: true, conversations };
-}
-
-export async function searchMessagesAction(
-  otherUserId: string,
-  query: string,
-): Promise<
-  { ok: true; results: Awaited<ReturnType<typeof searchMessages>> } | { ok: false; error: string }
-> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { ok: false, error: "You must be logged in." };
-
-  try {
-    const results = await searchMessages(session.user.id, otherUserId, query);
-    return { ok: true, results };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Could not search messages." };
   }
 }

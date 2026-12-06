@@ -2,11 +2,9 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { Cake } from "lucide-react";
 import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getChatContacts } from "@/lib/chat";
 import { daysUntilNextBirthday, formatBirthdayDate } from "@/lib/birthdays";
 import { FriendsSubNav } from "@/components/chat/friends-sub-nav";
-import { MemberPageShell } from "@/components/dashboard/member-page-shell";
 
 const DEFAULT_AVATAR = "/avatars/default-avatar.svg";
 
@@ -15,10 +13,7 @@ export default async function BirthdayRemindersPage() {
   if (!session) redirect("/login?callbackUrl=/dashboard/friends/birthdays");
   if (session.user.role !== "MEMBER") redirect("/dashboard");
 
-  const [contacts, placement] = await Promise.all([
-    getChatContacts(session.user.id),
-    prisma.treePlacement.findUnique({ where: { userId: session.user.id } }),
-  ]);
+  const contacts = await getChatContacts(session.user.id);
   const birthdays = contacts
     .filter((c) => c.friendStatus === "friends")
     .filter((c): c is typeof c & { dateOfBirth: string } => !!c.dateOfBirth)
@@ -26,13 +21,7 @@ export default async function BirthdayRemindersPage() {
     .sort((a, b) => a.daysUntil - b.daysUntil);
 
   return (
-    <MemberPageShell
-      name={session.user.name}
-      memberId={session.user.memberId}
-      isMember
-      level={placement?.level ?? null}
-      teamContacts={contacts}
-    >
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold text-navy-900">Friends</h1>
       <p className="mt-1 text-sm text-navy-600">Upcoming birthdays among friends who&apos;ve shared their date of birth.</p>
 
@@ -66,6 +55,6 @@ export default async function BirthdayRemindersPage() {
           ))}
         </div>
       )}
-    </MemberPageShell>
+    </div>
   );
 }

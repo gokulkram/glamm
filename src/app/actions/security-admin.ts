@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { createUserWithUniqueMemberId, isDuplicateAccountError } from "@/lib/registration/member-id";
-import { runDatabaseBackup, restoreDatabaseBackup } from "@/lib/db-backup";
+import { runDatabaseBackup } from "@/lib/db-backup";
 import { logAdminAction } from "@/lib/admin/audit";
 
 async function requireAdminSession() {
@@ -81,38 +81,4 @@ export async function triggerDatabaseBackup(): Promise<{ ok: boolean; error?: st
   });
 
   return result.ok ? { ok: true, filename: result.log.filename } : { ok: false, error: result.error };
-}
-
-/**
- * Restores the live database from a previously completed backup. Requires
- * the caller to have typed the exact filename back as confirmation — the
- * server re-checks that match too, so this can't be triggered by a stray
- * click or a replayed request with a different filename.
- */
-export async function restoreDatabaseBackupAction(
-  filename: string,
-  confirmFilename: string,
-): Promise<{ ok: boolean; error?: string }> {
-  const session = await requireAdminSession();
-
-  if (confirmFilename.trim() !== filename) {
-    return { ok: false, error: "Typed filename doesn't match — restore cancelled." };
-  }
-
-  let result;
-  try {
-    result = await restoreDatabaseBackup(session.user.id, filename);
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Restore failed." };
-  }
-
-  await logAdminAction({
-    actorId: session.user.id,
-    action: result.ok ? "DATABASE_RESTORE_SUCCESS" : "DATABASE_RESTORE_FAILED",
-    targetType: "DatabaseRestoreLog",
-    targetId: result.log.id,
-    metadata: { filename },
-  });
-
-  return result.ok ? { ok: true } : { ok: false, error: result.error };
 }

@@ -3,8 +3,6 @@ import { buildAchievements, type Achievement } from "@/lib/achievements";
 import { getLevelCompletionSummary } from "@/lib/tree/view";
 import { getDirectCompletionStars, formatStarLabel } from "@/lib/points/direct-registration";
 import type { MemberSummaryStats } from "@/components/dashboard/member-summary-card";
-import { ownerViewPhotoUrl } from "@/lib/photo-approval";
-import { getTotalBonusPoints } from "@/lib/points/total-bonus";
 
 /**
  * Builds the "You" / "Your Referrer" card data shown on the member home
@@ -16,21 +14,19 @@ export async function getMemberSummary(
   userId: string,
   viewerIsSelf: boolean,
 ): Promise<{ stats: MemberSummaryStats; achievements: Achievement[] }> {
-  const [u, silverEntries, silverPendingEntries, goldenEntries, bonusEntries, placement, directReferralCount, directStars, totalBonusPoints] =
+  const [u, silverEntries, silverPendingEntries, goldenEntries, bonusEntries, placement, directReferralCount, directStars] =
     await Promise.all([
       prisma.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { name: true, memberId: true, photoUrl: true, pendingPhotoUrl: true, profile: { select: { showPhotoToOthers: true } } },
+        select: { name: true, memberId: true, photoUrl: true, profile: { select: { showPhotoToOthers: true } } },
       }),
       prisma.silverPointLedger.findMany({ where: { userId, status: "APPROVED" } }),
       prisma.silverPointLedger.findMany({ where: { userId, status: "PENDING" } }),
       prisma.goldenPointLedger.findMany({ where: { userId, status: "APPROVED" } }),
-      // Main account only — re-entry positions' points are in totalBonusPoints.
-      prisma.bonusPointLedger.findMany({ where: { userId, status: "APPROVED", reEntryPlacementId: null } }),
+      prisma.bonusPointLedger.findMany({ where: { userId, status: "APPROVED" } }),
       prisma.treePlacement.findUnique({ where: { userId } }),
       prisma.referralRelationship.count({ where: { referrerId: userId } }),
       getDirectCompletionStars(userId),
-      getTotalBonusPoints(userId),
     ]);
 
   const silverPoints = silverEntries.reduce((sum, e) => sum + e.points, 0);
@@ -40,7 +36,7 @@ export async function getMemberSummary(
   const achievements = buildAchievements({
     directReferralCount,
     level: placement?.level ?? null,
-    totalPoints: silverPoints + goldenPoints + totalBonusPoints,
+    totalPoints: silverPoints + goldenPoints + bonusPoints,
   });
   const levelSummary = placement ? await getLevelCompletionSummary(userId) : null;
   const canSeePhoto = viewerIsSelf || u.profile?.showPhotoToOthers === true;
@@ -49,12 +45,10 @@ export async function getMemberSummary(
     stats: {
       name: u.name,
       memberId: u.memberId,
-      // The member sees their own not-yet-approved photo; others only the approved one.
-      photoUrl: viewerIsSelf ? ownerViewPhotoUrl(u) : canSeePhoto ? u.photoUrl : null,
+      photoUrl: canSeePhoto ? u.photoUrl : null,
       silverPoints,
       silverPendingPoints,
       bonusPoints,
-      totalBonusPoints,
       goldenPoints,
       starLabel: formatStarLabel(directStars),
       levelLabel: levelSummary

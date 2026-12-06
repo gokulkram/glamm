@@ -102,8 +102,7 @@ export default async function MemberRegistrationReportPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-navy-900">Recent registrations</h2>
         <div className="mt-3 overflow-hidden rounded-xl border border-navy-100">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <table className="w-full text-sm">
             <thead className="bg-navy-50 text-left text-navy-500">
               <tr>
                 <th className="px-4 py-2 font-medium">Member</th>
@@ -133,8 +132,7 @@ export default async function MemberRegistrationReportPage() {
                 </tr>
               )}
             </tbody>
-            </table>
-          </div>
+          </table>
         </div>
       </section>
     </div>

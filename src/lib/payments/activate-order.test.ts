@@ -10,7 +10,6 @@ describe("markOrderPaid / markPaymentFailed", () => {
   let registrationId: string;
 
   beforeAll(async () => {
-    await prisma.bonusPointLedger.deleteMany({ where: { user: { email: EMAIL } } });
     await prisma.order.deleteMany({ where: { user: { email: EMAIL } } });
     await prisma.registration.deleteMany({ where: { user: { email: EMAIL } } });
     await prisma.user.deleteMany({ where: { email: EMAIL } });
@@ -46,7 +45,6 @@ describe("markOrderPaid / markPaymentFailed", () => {
 
   afterAll(async () => {
     await prisma.invoice.deleteMany({ where: { orderId } });
-    await prisma.bonusPointLedger.deleteMany({ where: { userId } });
     await prisma.order.deleteMany({ where: { id: orderId } });
     await prisma.registration.deleteMany({ where: { id: registrationId } });
     await prisma.user.deleteMany({ where: { id: userId } });

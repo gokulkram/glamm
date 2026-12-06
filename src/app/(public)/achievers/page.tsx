@@ -1,71 +1,56 @@
 import Link from "next/link";
-import { Trophy, Users, Layers, Sparkles, Coins, Award, LogIn, Info } from "lucide-react";
-import { PageHero, PageSection, SectionHeading, delay, heroPrimaryBtn } from "@/components/layout/page-hero";
+import { Trophy, Users, Layers, Sparkles, Coins } from "lucide-react";
 
 const BADGES = [
-  { label: "Getting Started", description: "Completed registration", icon: Sparkles, tile: "from-sky-500 to-blue-600", glow: "hover:shadow-blue-200" },
-  { label: "Team Builder", description: "Placed your first direct team member", icon: Users, tile: "from-teal-500 to-emerald-600", glow: "hover:shadow-teal-200" },
-  { label: "Full House", description: "Filled all 3 direct team slots", icon: Trophy, tile: "from-pink-500 to-rose-600", glow: "hover:shadow-pink-200" },
-  { label: "Deep Roots", description: "Reached level 5 in the tree", icon: Layers, tile: "from-violet-500 to-purple-600", glow: "hover:shadow-violet-200" },
-  { label: "Point Earner", description: "Earned your first points", icon: Coins, tile: "from-amber-400 to-orange-500", glow: "hover:shadow-amber-200" },
+  { label: "Getting Started", description: "Completed registration", icon: Sparkles, accent: "bg-blue-100 text-blue-600" },
+  { label: "Team Builder", description: "Placed your first direct team member", icon: Users, accent: "bg-teal-100 text-teal-600" },
+  { label: "Full House", description: "Filled all 3 direct team slots", icon: Trophy, accent: "bg-pink-100 text-pink-600" },
+  { label: "Deep Roots", description: "Reached level 5 in the tree", icon: Layers, accent: "bg-purple-100 text-purple-600" },
+  { label: "Point Earner", description: "Earned your first points", icon: Coins, accent: "bg-amber-100 text-amber-600" },
 ];
 
 export default function AchieversPage() {
   return (
-    <>
-      <PageHero
-        theme="orange"
-        eyebrow="Recognition"
-        icon={Award}
-        title="Our"
-        highlight="Achievers"
-        subtitle={
-          <p>
-            Milestone badges members unlock as they grow their team — a non-monetary recognition system, visible on each
-            member&apos;s own dashboard.
-          </p>
-        }
-        image="/facilities/achievers.svg"
-        imageAlt="Trophy surrounded by milestone badges"
-        stats={[{ value: String(BADGES.length), label: "Badges to unlock" }]}
-        actions={
-          <Link href="/login" className={heroPrimaryBtn}>
-            <LogIn size={16} /> See your achievements
-          </Link>
-        }
-      />
+    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <div className="text-center">
+        <span className="rounded-full bg-navy-900/5 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-navy-600">
+          Recognition
+        </span>
+        <h1 className="text-gradient mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          Achievers
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-navy-600">
+          Milestone badges members unlock as they grow their team — a non-monetary recognition
+          system, visible on each member&apos;s own dashboard.
+        </p>
+      </div>
 
-      <PageSection>
-        <SectionHeading eyebrow="Milestones" title="Badges you can unlock" />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-          {BADGES.map((badge, i) => {
-            const Icon = badge.icon;
-            return (
-              <div
-                key={badge.label}
-                style={delay(i * 100)}
-                className={`reveal group flex flex-col items-center rounded-3xl border border-navy-100 bg-white p-7 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-2xl ${badge.glow}`}
-              >
-                <div
-                  className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br ${badge.tile} text-white shadow-lg ring-8 ring-navy-50 transition-transform duration-500 group-hover:rotate-[360deg]`}
-                >
-                  <Icon size={32} />
-                </div>
-                <span className="mt-4 text-xs font-bold uppercase tracking-widest text-navy-400">Badge {i + 1}</span>
-                <h3 className="mt-1 text-lg font-bold text-navy-900">{badge.label}</h3>
-                <p className="mt-1 text-sm text-navy-600">{badge.description}</p>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        {BADGES.map((badge) => {
+          const Icon = badge.icon;
+          return (
+            <div key={badge.label} className="flex items-start gap-3 rounded-xl border border-navy-100 bg-white p-5 shadow-sm">
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${badge.accent}`}>
+                <Icon size={18} />
               </div>
-            );
-          })}
-        </div>
-      </PageSection>
+              <div>
+                <h2 className="text-sm font-semibold text-navy-900">{badge.label}</h2>
+                <p className="mt-1 text-xs text-navy-500">{badge.description}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-      <PageSection className="pt-0">
-        <div className="reveal flex gap-4 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-6 text-sm text-navy-700">
-          <Info size={22} className="mt-0.5 shrink-0 text-amber-600" />
-          <p>Badges and points are a non-monetary recognition system only — not cash or a withdrawable balance.</p>
-        </div>
-      </PageSection>
-    </>
+      <div className="mt-10 rounded-xl border border-navy-100 bg-navy-50 p-5 text-center text-sm text-navy-700">
+        <p>
+          Badges and points are a non-monetary recognition system only — not cash or a withdrawable
+          balance.
+        </p>
+        <Link href="/login" className="mt-3 inline-block font-medium text-navy-900 underline">
+          Log in to see your own achievements
+        </Link>
+      </div>
+    </div>
   );
 }

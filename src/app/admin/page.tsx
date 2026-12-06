@@ -37,7 +37,6 @@ import {
   TrendingUp,
   PackagePlus,
   FolderPlus,
-  ImageUp,
 } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -45,7 +44,6 @@ import { STAT_COLORS, type StatColor } from "@/components/ui/stat-card";
 import { MemberStatCard } from "@/components/dashboard/member-stat-card";
 import { AdminQuickAction } from "@/components/admin/admin-quick-action";
 import { NetworkStrengthDonut } from "@/components/admin/network-strength-donut";
-import { countPendingPhotoApprovals } from "@/lib/photo-approval";
 
 const DEFAULT_AVATAR = "/avatars/default-avatar.svg";
 
@@ -84,7 +82,6 @@ export default async function AdminDashboardPage() {
     lastMonthNewUsers,
     adminProfile,
     recentRegistrations,
-    pendingPhotoApprovals,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { status: "ACTIVE" } }),
@@ -113,7 +110,6 @@ export default async function AdminDashboardPage() {
       take: 5,
       select: { memberId: true, name: true, createdAt: true },
     }),
-    countPendingPhotoApprovals(),
   ]);
 
   const totalRevenue = Number(revenueResult._sum.amount ?? 0);
@@ -159,24 +155,6 @@ export default async function AdminDashboardPage() {
         </div>
         <Trophy size={64} className="hidden shrink-0 text-amber-300/80 sm:block" />
       </div>
-
-      {pendingPhotoApprovals > 0 && (
-        <Link
-          href="/admin/approvals"
-          className="mt-6 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm shadow-sm transition-colors hover:bg-amber-100"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-            <ImageUp size={18} />
-          </span>
-          <span className="flex-1 text-navy-800">
-            <span className="font-semibold">
-              {pendingPhotoApprovals} photo{pendingPhotoApprovals === 1 ? "" : "s"} waiting for approval.
-            </span>{" "}
-            New registrations and changed photos stay hidden until you approve them.
-          </span>
-          <span className="shrink-0 font-semibold text-amber-700">Review →</span>
-        </Link>
-      )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <MemberStatCard icon={Users} label="Total Accounts" value={String(totalUsers)} caption="All time" color="blue" href="/admin/members" />
@@ -249,8 +227,7 @@ export default async function AdminDashboardPage() {
         <div className="rounded-xl border border-navy-100 bg-white p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-navy-900">Recent Registrations</h2>
           <div className="mt-3 overflow-hidden rounded-lg border border-navy-100">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+            <table className="w-full text-xs">
               <thead className="bg-navy-50 text-left text-navy-500">
                 <tr>
                   <th className="px-3 py-2 font-medium">Member ID</th>
@@ -274,8 +251,7 @@ export default async function AdminDashboardPage() {
                   </tr>
                 )}
               </tbody>
-              </table>
-            </div>
+            </table>
           </div>
           <Link href="/admin/members/all" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800">
             View All Registrations

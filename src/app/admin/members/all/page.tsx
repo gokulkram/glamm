@@ -75,14 +75,6 @@ export default async function AdminAllMembersPage({
         </a>
       </div>
 
-      <p className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-        New registrations stay <strong>PENDING</strong> until their payment is completed, then activate automatically. See{" "}
-        <Link href="/admin/waiting-payment" className="font-semibold underline">
-          Pending Payment
-        </Link>
-        .
-      </p>
-
       <form className="mt-4 flex flex-wrap gap-2" action="/admin/members/all">
         <input
           name="q"
@@ -109,8 +101,7 @@ export default async function AdminAllMembersPage({
       <p className="mt-3 text-sm text-navy-500">{total} member(s) found.</p>
 
       <div className="mt-3 overflow-hidden rounded-xl border border-navy-100">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <table className="w-full text-sm">
           <thead className="bg-navy-50 text-left text-navy-500">
             <tr>
               <th className="px-4 py-2 font-medium">Member</th>
@@ -155,8 +146,7 @@ export default async function AdminAllMembersPage({
               </tr>
             )}
           </tbody>
-          </table>
-        </div>
+        </table>
       </div>
 
       {totalPages > 1 && (
